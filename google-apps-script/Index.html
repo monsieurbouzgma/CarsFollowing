@@ -1,0 +1,2685 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Garage Case Record</title>
+    <style>
+:root {
+  --bg: #f4f5f2;
+  --surface: #ffffff;
+  --ink: #17201d;
+  --muted: #727a76;
+  --line: #e2e5e1;
+  --green: #1d5b45;
+  --green-soft: #eaf1ed;
+  --amber: #b47b35;
+  --danger: #9d4d43;
+  --shadow: 0 8px 28px rgba(23, 32, 29, 0.06);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-width: 320px;
+  color: var(--ink);
+  background: var(--bg);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+
+.app-shell { min-height: 100vh; }
+.topbar {
+  height: 72px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 4.5%;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255,255,255,.92);
+}
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
+.brand-mark {
+  width: 38px; height: 38px; display: grid; place-items: center;
+  border-radius: 50%; background: var(--ink); color: white;
+  font-family: Georgia, serif; font-size: 21px;
+}
+.brand strong { display: block; font-size: 14px; letter-spacing: 2.5px; }
+.brand small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; letter-spacing: .6px; }
+.topnav { height: 100%; display: flex; align-items: stretch; gap: 30px; }
+.nav-link {
+  position: relative; border: 0; background: none; color: var(--muted);
+  font-size: 13px; font-weight: 700;
+}
+.nav-link.active { color: var(--ink); }
+.nav-link.active::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  background: var(--green);
+}
+.top-actions { justify-self: end; display: flex; align-items: center; gap: 12px; }
+.sync-status { color: var(--muted); font-size: 10px; font-weight: 700; white-space: nowrap; }
+.sync-status.connected { color: var(--green); }
+.sync-status.error { color: var(--danger); }
+.icon-button, .avatar {
+  width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+}
+.icon-button { border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.avatar { border: 0; padding: 0; cursor: pointer; background: #dce7e1; color: var(--green); font: inherit; font-size: 11px; font-weight: 800; }
+
+main { max-width: 1180px; margin: 0 auto; padding: 34px 28px 60px; }
+.page-heading { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 24px; }
+.page-heading h1 { margin: 7px 0 0; font-family: Georgia, serif; font-size: 38px; font-weight: 500; }
+.heading-actions { display: flex; gap: 8px; }
+.toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.search-box {
+  width: 380px; height: 42px; display: flex; align-items: center; gap: 8px;
+  border: 1px solid var(--line); border-radius: 4px; padding: 0 12px; background: var(--surface);
+}
+.search-box span { color: var(--muted); font-size: 18px; }
+.search-box input { height: 40px; border: 0; background: transparent; padding: 0; }
+.search-box input:focus { box-shadow: none; }
+.result-count { color: var(--muted); font-size: 11px; }
+.table-card { border: 1px solid var(--line); border-radius: 6px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th {
+  height: 48px; padding: 0 14px; border-bottom: 1px solid var(--line);
+  color: var(--muted); text-align: left; font-size: 10px; letter-spacing: .5px; text-transform: uppercase;
+}
+.cases-table th:first-child { width: 17%; } .cases-table th:nth-child(2) { width: 14%; } .cases-table th:nth-child(3) { width: 27%; }
+.cases-table th:nth-child(4) { width: 14%; } .cases-table th:nth-child(5) { width: 8%; } .cases-table th:nth-child(6) { width: 12%; }
+.cases-table th:last-child, .vehicles-table th:last-child { width: 56px; }
+.vehicles-table th:first-child { width: 42%; } .vehicles-table th:nth-child(2) { width: 28%; } .vehicles-table th:nth-child(3) { width: 20%; }
+td { height: 72px; padding: 10px 14px; border-bottom: 1px solid #edf0ed; font-size: 12px; vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+.case-row { cursor: pointer; }
+.case-row:hover { background: #fafbf9; }
+tr.vehicle-row { cursor: pointer; }
+tr.vehicle-row:hover { background: #fafbf9; }
+body.dark .case-row:hover { background: #252d28; }
+body.dark tr.vehicle-row:hover { background: #252d28; }
+.case-row td strong { font-size: 13px; }
+.complaint-cell { color: #59625e; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.dark .complaint-cell { color: var(--muted); }
+.task-count { min-width: 38px; display: inline-flex; justify-content: center; padding: 5px 7px; border-radius: 20px; background: var(--green-soft); color: var(--green); font-size: 11px; font-weight: 800; }
+.empty-state { padding: 38px; color: var(--muted); text-align: center; font-size: 13px; }
+.back-button { margin: 0 0 20px; border: 0; background: none; color: var(--green); padding: 0; font-size: 12px; font-weight: 800; }
+.table-action-cell { width: 56px; text-align: center; }
+.table-action-cell .button { vertical-align: middle; }
+.new-case-grid { display: grid; grid-template-columns: 1fr 180px; gap: 16px; }
+.new-case-grid label { display: flex; flex-direction: column; gap: 8px; }
+.new-case-grid .full-field { grid-column: 1 / -1; }
+select { height: 42px; width: 100%; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--ink); padding: 0 10px; }
+.case-header { display: flex; justify-content: space-between; align-items: flex-end; }
+.eyebrow { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 1.8px; }
+.case-header h1 { margin: 8px 0 5px; font-family: Georgia, "Times New Roman", serif; font-size: 38px; font-weight: 500; }
+.case-header p { margin: 0; color: var(--muted); font-size: 13px; }
+.status-actions { display: flex; align-items: center; gap: 9px; }
+.status-badge {
+  height: 36px; display: inline-flex; align-items: center; gap: 8px; margin-right: 4px;
+  padding: 0 12px; border: 1px solid #dfe6e1; border-radius: 30px;
+  background: var(--surface); color: var(--green); font-size: 12px; font-weight: 800;
+}
+.status-badge span { width: 7px; height: 7px; border-radius: 50%; background: #3b9a70; }
+.status-badge.closed { color: var(--muted); }
+.status-badge.closed span { background: #9aa39f; }
+
+.button {
+  height: 38px; border-radius: 4px; padding: 0 15px; border: 1px solid transparent;
+  font-size: 12px; font-weight: 800;
+}
+.button.primary { background: var(--green); color: white; }
+.button.secondary { background: var(--surface); border-color: var(--line); color: var(--ink); }
+.button.danger { background: var(--danger); color: white; }
+.button.icon-only { width: 38px; padding: 0; display: inline-grid; place-items: center; background: transparent; border-color: transparent; color: var(--danger); }
+.button.icon-only:hover { background: transparent; color: var(--ink); }
+.button.icon-only svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.button.full { width: 100%; margin-top: 12px; }
+.button:disabled { opacity: .55; cursor: not-allowed; }
+.button span { margin-right: 5px; }
+
+.progress {
+  height: 86px; margin: 28px 0 20px; display: grid;
+  grid-template-columns: 62px 1fr 62px 1fr 62px 1fr 62px 1fr 62px;
+  align-items: center;
+}
+.progress-step { display: flex; flex-direction: column; align-items: center; gap: 7px; color: #a1a7a4; }
+.progress-step span {
+  width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 50%;
+  display: grid; place-items: center; background: var(--bg); font-size: 11px; font-weight: 800;
+}
+.progress-step b { font-size: 10px; }
+.progress-step.complete, .progress-step.active { color: var(--green); }
+.progress-step.complete span { border-color: var(--green); background: var(--green); color: white; }
+.progress-step.active span { border: 2px solid var(--green); background: white; }
+.progress-line { height: 1px; background: var(--line); margin-bottom: 22px; }
+.progress-line.complete { background: var(--green); }
+
+.content-grid { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 18px; }
+.main-column, .side-column { display: flex; flex-direction: column; gap: 18px; }
+.card { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; box-shadow: var(--shadow); }
+.card-heading { min-height: 66px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; border-bottom: 1px solid var(--line); }
+.card-heading > div { display: flex; align-items: baseline; gap: 11px; }
+.card-heading h2, .vehicle-card h2, .timeline-card h2 { margin: 0; font-family: Georgia, serif; font-size: 17px; font-weight: 600; }
+.section-number { color: var(--green); font-size: 10px; font-weight: 900; letter-spacing: 1px; }
+.text-button { border: 0; background: none; color: var(--green); font-size: 11px; font-weight: 800; }
+blockquote { margin: 0; padding: 22px 28px 24px; color: #4e5753; font-family: Georgia, serif; font-size: 15px; line-height: 1.65; }
+
+.task-list { padding: 8px 22px 12px; }
+.task-row {
+  min-height: 64px; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto auto 24px;
+  align-items: center; gap: 10px; border-bottom: 1px solid #edf0ed;
+}
+.task-row:last-child { border-bottom: 0; }
+.task-check {
+  width: 18px; height: 18px; border: 1px solid #bec6c1; border-radius: 50%;
+  background: white; display: grid; place-items: center; color: white; font-size: 10px;
+}
+.task-row.done .task-check { background: var(--green); border-color: var(--green); }
+.task-row.done .task-name { color: #929994; text-decoration: line-through; }
+.task-copy { min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 8px 0; }
+.task-name { font-size: 13px; }
+.task-result { color: var(--muted); font-size: 11px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+.task-time { color: var(--muted); font-size: 10px; }
+.task-edit { border: 0; background: none; color: var(--green); font-size: 11px; font-weight: 800; }
+.task-remove { border: 0; background: none; color: #abb1ae; font-size: 16px; }
+
+.fault-code-editor { padding: 18px 22px 22px; }
+.fault-code-list { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.fault-code-chip {
+  min-height: 50px; display: inline-flex; align-items: center; gap: 10px; padding: 0 12px 0 20px;
+  border: 1px solid #cfd5dc; border-radius: 11px; background: var(--surface); color: var(--ink);
+  font-size: 15px;
+}
+.fault-code-chip > span { white-space: pre-wrap; }
+.fault-code-remove {
+  width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--muted); font-size: 16px; line-height: 1;
+}
+.fault-code-remove:hover { color: var(--danger); }
+.fault-code-input { max-width: 340px; border-radius: 8px; background: var(--surface); }
+
+.form-grid { padding: 20px 22px 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-grid label { display: flex; flex-direction: column; gap: 8px; }
+.form-grid label:first-child { grid-row: span 2; }
+.form-grid label span, dialog label span { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; }
+textarea, input {
+  width: 100%; border: 1px solid var(--line); border-radius: 4px; background: #fbfcfb;
+  color: var(--ink); outline: none;
+}
+textarea { resize: vertical; padding: 12px; line-height: 1.5; font-size: 13px; }
+input { height: 42px; padding: 0 12px; }
+textarea:focus, input:focus { border-color: #7aa392; box-shadow: 0 0 0 3px rgba(29,91,69,.07); }
+
+.vehicle-card, .timeline-card { padding: 20px 22px; }
+.vehicle-card h2, .timeline-card h2 { margin-bottom: 14px; }
+dl { margin: 0; }
+dl div { min-height: 43px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #edf0ed; }
+dl div:last-child { border-bottom: 0; }
+dt { color: var(--muted); font-size: 11px; }
+dd { margin: 0; font-size: 12px; font-weight: 700; }
+.timeline { display: flex; flex-direction: column; }
+.timeline-item { position: relative; min-height: 48px; padding-left: 22px; border-left: 1px solid var(--line); }
+.timeline-item:last-child { border-left-color: transparent; }
+.timeline-dot { position: absolute; left: -4px; top: 2px; width: 7px; height: 7px; border-radius: 50%; background: #99a49f; }
+.timeline-item.current .timeline-dot { background: var(--green); box-shadow: 0 0 0 4px var(--green-soft); }
+.timeline-item strong { display: block; font-size: 11px; }
+.timeline-item span { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+
+dialog {
+  width: min(620px, calc(100% - 32px)); border: 0; border-radius: 8px; padding: 0;
+  color: var(--ink); background: var(--surface); box-shadow: 0 20px 70px rgba(23,32,29,.22);
+}
+dialog::backdrop { background: rgba(23,32,29,.38); backdrop-filter: blur(2px); }
+dialog form { padding: 24px; }
+.dialog-heading { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22px; }
+.dialog-heading h2 { margin: 6px 0 0; font-family: Georgia, serif; font-size: 24px; }
+.close-dialog { width: 30px; height: 30px; border: 0; background: none; color: var(--muted); font-size: 24px; }
+.dialog-grid { padding: 0; grid-template-columns: 1fr 1fr; }
+.dialog-grid .full-field { grid-column: 1 / -1; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 22px; }
+.task-name-field, .task-result-field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.close-confirmation { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.close-confirmation.auth-error { color: var(--danger); }
+
+.history-heading { display: flex; justify-content: space-between; align-items: end; margin-bottom: 18px; }
+.history-heading h2 { margin: 7px 0 0; font-family: Georgia, serif; font-size: 30px; }
+.history-list { display: grid; gap: 12px; }
+.history-card { display: grid; grid-template-columns: 120px 1fr auto; gap: 20px; align-items: center; padding: 20px; }
+.history-card time { color: var(--muted); font-size: 11px; }
+.history-card h3 { margin: 0 0 5px; font-family: Georgia, serif; font-size: 17px; }
+.history-card p { margin: 0; color: var(--muted); font-size: 12px; }
+
+.toast {
+  position: fixed; right: 24px; bottom: 24px; transform: translateY(80px); opacity: 0;
+  padding: 12px 16px; border-radius: 4px; background: var(--ink); color: white;
+  font-size: 12px; transition: .25s;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+body.dark {
+  --bg: #171d1a; --surface: #202722; --ink: #edf1ee; --muted: #adb7b1;
+  --line: #353d38; --green-soft: #263a31; --shadow: none;
+}
+body.dark input, body.dark textarea { background: #1b211e; }
+
+@media (max-width: 850px) {
+  .topbar { grid-template-columns: 1fr auto; }
+  .topnav { display: none; }
+  .case-header { align-items: flex-start; gap: 18px; }
+  .status-actions { flex-wrap: wrap; justify-content: flex-end; }
+  .content-grid { grid-template-columns: 1fr; }
+  .side-column { display: grid; grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  main { padding: 24px 16px 40px; }
+  .topbar { padding: 0 16px; }
+  .brand small { display: none; }
+  .case-header { display: block; }
+  .case-header h1 { font-size: 30px; }
+  .status-actions { margin-top: 18px; justify-content: flex-start; }
+  .progress { grid-template-columns: 50px 1fr 50px 1fr 50px; }
+  .progress-step:nth-of-type(n+4), .progress-line:nth-of-type(n+5) { display: none; }
+  .side-column { display: flex; }
+  .form-grid, .dialog-grid { grid-template-columns: 1fr; }
+  .form-grid label:first-child { grid-row: auto; }
+  .history-card { grid-template-columns: 1fr; }
+  .page-heading { align-items: flex-start; }
+  .heading-actions { flex-direction: column; }
+  .search-box { width: 100%; }
+  .table-card { overflow-x: auto; }
+  table { min-width: 760px; }
+  .new-case-grid { grid-template-columns: 1fr; }
+  .new-case-grid .full-field { grid-column: auto; }
+}
+
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Garage home">
+          <span class="brand-mark">G</span>
+          <span>
+            <strong>GARAGE</strong>
+            <small>Workshop records</small>
+          </span>
+        </a>
+        <nav class="topnav" aria-label="Primary navigation">
+          <button class="nav-link active" data-view="cases">Cases</button>
+          <button class="nav-link" data-view="vehicles">Vehicles</button>
+        </nav>
+        <div class="top-actions">
+          <span id="syncStatus" class="sync-status" role="status" aria-live="polite">Local only</span>
+          <button class="icon-button" id="themeToggle" type="button" aria-label="Toggle theme">◐</button>
+          <button class="avatar" id="accountButton" type="button" title="Sign out" aria-label="Account">WS</button>
+        </div>
+      </header>
+
+      <main>
+        <section id="casesView" class="view">
+          <div class="page-heading">
+            <div>
+              <span class="eyebrow">WORKSHOP</span>
+              <h1 id="casesHeading">Cases</h1>
+            </div>
+            <div class="heading-actions">
+              <button class="button secondary" id="allCasesButton" type="button" hidden>← All cases</button>
+              <button class="button secondary" id="excelImportButton" type="button">↑ Import Excel</button>
+              <button class="button secondary" id="excelBackupButton" type="button">↓ Excel backup</button>
+              <input id="excelImportFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden />
+              <button class="button secondary" id="dataTransferButton" type="button">↔ Data transfer</button>
+              <button class="button secondary" id="newVehicleButton" type="button">+ New vehicle</button>
+              <button class="button primary" id="newCaseButton" type="button">+ New case</button>
+            </div>
+          </div>
+          <div class="toolbar">
+            <label class="search-box">
+              <span aria-hidden="true">⌕</span>
+              <input id="caseSearch" type="search" placeholder="Search model, plate or complaint" />
+            </label>
+            <span id="caseCount" class="result-count"></span>
+          </div>
+          <div class="table-card">
+            <table class="cases-table">
+              <thead>
+                <tr>
+                  <th>Vehicle</th>
+                  <th>VIN</th>
+                  <th>Complaint</th>
+                  <th>Entry date</th>
+                  <th>Tasks</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="casesTable"></tbody>
+            </table>
+            <div id="emptyCases" class="empty-state" hidden>No cases match your search.</div>
+          </div>
+        </section>
+
+        <section id="vehiclesView" class="view" hidden>
+          <div class="page-heading">
+            <div><span class="eyebrow">WORKSHOP</span><h1>Vehicles</h1></div>
+            <button class="button primary" id="vehiclesNewVehicleButton" type="button">+ New vehicle</button>
+          </div>
+          <div class="table-card">
+            <table class="vehicles-table">
+              <thead>
+                <tr><th>Vehicle</th><th>VIN</th><th>Open cases</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="vehiclesList"></tbody>
+            </table>
+            <div id="emptyVehicles" class="empty-state" hidden>No vehicles yet.</div>
+          </div>
+        </section>
+
+        <section id="detailView" class="view" hidden>
+          <button class="back-button" id="backToCases" type="button">← All cases</button>
+          <div class="case-header">
+            <div>
+              <div class="eyebrow">REPAIR ORDER <span id="caseNumber">#1048</span></div>
+              <h1 id="vehicleTitle">2021 BMW 530i</h1>
+              <p id="vehicleMeta"></p>
+            </div>
+            <div class="status-actions">
+              <span class="status-badge" id="statusBadge"><span></span> In diagnosis</span>
+              <button class="button secondary" id="exportButton" type="button"><span>↓</span> Export .txt</button>
+              <button class="button primary" id="closeButton" type="button">Close case</button>
+            </div>
+          </div>
+
+          <div class="content-grid">
+          <div class="main-column">
+            <section class="card">
+              <div class="card-heading">
+                <div>
+                  <span class="section-number">01</span>
+                  <h2>Customer complaint</h2>
+                </div>
+                <button class="text-button" type="button" id="editEntryButton">Edit</button>
+              </div>
+              <blockquote id="complaintText">“Bluetooth calls are poor quality. The customer cannot be heard clearly and the signal cuts in and out.”</blockquote>
+            </section>
+
+            <section class="card">
+              <div class="card-heading">
+                <div>
+                  <span class="section-number">02</span>
+                  <h2>Fault codes</h2>
+                </div>
+              </div>
+              <div class="fault-code-editor">
+                <div id="faultCodeList" class="fault-code-list"></div>
+                <input id="faultCodeInput" type="text" aria-label="Add fault code" placeholder="Add a fault code and press Enter" />
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-heading">
+                <div>
+                  <span class="section-number">03</span>
+                  <h2>Diagnosis tasks</h2>
+                </div>
+                <button class="text-button" type="button" id="addTaskButton">+ Add task</button>
+              </div>
+              <div id="taskList" class="task-list"></div>
+            </section>
+
+            <section class="card">
+              <div class="card-heading">
+                <div>
+                  <span class="section-number">04</span>
+                  <h2>Findings &amp; conclusion</h2>
+                </div>
+              </div>
+              <div class="form-grid">
+                <label>
+                  <span>Diagnostic notes</span>
+                  <textarea id="diagnosticNotes" rows="5" placeholder="Measurements, observations, and diagnostic notes…"></textarea>
+                </label>
+                <label>
+                  <span>Cause found</span>
+                  <textarea id="causeFound" rows="3" placeholder="Describe the root cause"></textarea>
+                </label>
+                <label>
+                  <span>Solution</span>
+                  <textarea id="solution" rows="3" placeholder="Describe the repair or resolution"></textarea>
+                </label>
+              </div>
+            </section>
+          </div>
+
+          <aside class="side-column">
+            <section class="card vehicle-card">
+              <h2>Vehicle details</h2>
+              <dl>
+                <div><dt>Model</dt><dd id="detailModel">BMW 530i</dd></div>
+                <div><dt>Plate</dt><dd id="detailPlate">CA 7421</dd></div>
+                <div><dt>VIN</dt><dd id="detailVin">WBA5R1C55LA123456</dd></div>
+                <div><dt>Mileage</dt><dd id="detailMileage">48,320 km</dd></div>
+                <div><dt>Entry date</dt><dd id="detailEntryDate">14 Nov 2026</dd></div>
+              </dl>
+              <button class="button full" type="button" id="editVehicleButton">Edit vehicle</button>
+            </section>
+
+            <section class="card timeline-card">
+              <h2>Case timeline</h2>
+              <div id="timeline" class="timeline"></div>
+            </section>
+          </aside>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="entryDialog">
+      <form method="dialog" id="entryForm">
+        <div class="dialog-heading">
+          <div>
+            <span class="eyebrow">CASE DETAILS</span>
+            <h2>Vehicle &amp; complaint</h2>
+          </div>
+          <button class="close-dialog" value="cancel" aria-label="Close">×</button>
+        </div>
+        <div class="form-grid dialog-grid">
+          <label><span>Car model</span><input id="modelInput" required /></label>
+          <label><span>VIN</span><input id="plateInput" required /></label>
+          <label><span>VIN</span><input id="vinInput" /></label>
+          <label><span>Mileage</span><input id="mileageInput" type="number" /></label>
+          <label><span>Entry date</span><input id="entryDateInput" type="date" /></label>
+          <label class="full-field"><span>Customer complaint, in their own words</span><textarea id="complaintInput" rows="4" required></textarea></label>
+        </div>
+        <div class="dialog-actions">
+          <button class="button secondary" value="cancel">Cancel</button>
+          <button class="button primary" id="saveEntryButton" value="default">Save details</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="authDialog" aria-labelledby="authTitle">
+      <form id="authForm">
+        <div class="dialog-heading">
+          <div><span class="eyebrow">SUPABASE ACCOUNT</span><h2 id="authTitle">Sign in to Garage Workshop</h2></div>
+        </div>
+        <p id="authMessage" class="close-confirmation" role="status">Sign in with an authorized account to access shared records.</p>
+        <label class="task-name-field">
+          <span>Email</span>
+          <input id="authEmail" type="email" autocomplete="username" required />
+        </label>
+        <label class="task-result-field">
+          <span>Password</span>
+          <input id="authPassword" type="password" autocomplete="current-password" minlength="8" required />
+        </label>
+        <div class="dialog-actions">
+          <button class="button secondary" id="authSignOutButton" type="button" hidden>Sign out</button>
+          <button class="button secondary" id="authSignUpButton" type="button">Create account</button>
+          <button class="button primary" id="authSignInButton" type="submit">Sign in</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="vehicleDialog">
+      <form method="dialog" id="vehicleForm">
+        <div class="dialog-heading">
+          <div><span class="eyebrow">VEHICLE</span><h2>New vehicle</h2></div>
+          <button class="close-dialog" value="cancel" aria-label="Close">×</button>
+        </div>
+        <div class="dialog-grid form-grid">
+          <label><span>Model</span><input id="vehicleModelInput" required placeholder="2021 BMW 530i" /></label>
+          <label><span>VIN</span><input id="vehicleIdentifierInput" required placeholder="CA 7421" /></label>
+        </div>
+        <p id="vehicleReuseMessage" class="close-confirmation" hidden></p>
+        <div class="dialog-actions">
+          <button class="button secondary" value="cancel">Cancel</button>
+          <button class="button primary" value="default">Add vehicle</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="newCaseDialog">
+      <form method="dialog" id="newCaseForm">
+        <div class="dialog-heading">
+          <div><span class="eyebrow">WORKSHOP</span><h2>New case</h2></div>
+          <button class="close-dialog" value="cancel" formnovalidate aria-label="Close">×</button>
+        </div>
+        <div class="new-case-grid">
+          <label><span>Vehicle</span><select id="newCaseVehicle" required></select></label>
+          <label><span>Mileage (optional)</span><input id="newCaseMileage" type="number" placeholder="48,320" /></label>
+          <label class="full-field"><span>Customer complaint</span><textarea id="newCaseComplaint" rows="4" required placeholder="Describe the problem in the customer's words"></textarea></label>
+        </div>
+        <div class="dialog-actions">
+          <button class="button secondary" value="cancel" formnovalidate>Cancel</button>
+          <button class="button primary" value="default">Open case</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="taskDialog">
+      <form method="dialog" id="taskForm">
+        <div class="dialog-heading">
+          <div><span class="eyebrow">DIAGNOSIS</span><h2 id="taskDialogTitle">Add task</h2></div>
+          <button class="close-dialog" value="cancel" formnovalidate aria-label="Close">×</button>
+        </div>
+        <label class="task-name-field"><span>Task name</span><input id="taskNameInput" required /></label>
+        <label class="task-result-field"><span>Diagnosis result</span><textarea id="taskResultInput" rows="3" placeholder="Record the findings or outcome for this task"></textarea></label>
+        <div class="dialog-actions">
+          <button class="button secondary" value="cancel" formnovalidate>Cancel</button>
+          <button class="button primary" id="saveTaskButton" value="default">Add task</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="closeDialog">
+      <form method="dialog" id="closeForm">
+        <div class="dialog-heading">
+          <div><span class="eyebrow">FINAL STEP</span><h2>Deliver vehicle</h2></div>
+          <button class="close-dialog" value="cancel" aria-label="Close">×</button>
+        </div>
+        <label><span>Delivery date</span><input id="deliveryDateInput" type="date" required /></label>
+        <p class="close-confirmation">Closing this case will add it to vehicle history and mark the repair order as delivered.</p>
+        <div class="dialog-actions">
+          <button class="button secondary" value="cancel">Cancel</button>
+          <button class="button primary" id="confirmCloseButton" value="default">Confirm delivery</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="dataTransferDialog">
+      <form method="dialog">
+        <div class="dialog-heading">
+          <div><span class="eyebrow">BACKUP &amp; RESTORE</span><h2>Transfer app data</h2></div>
+          <button class="close-dialog" value="cancel" aria-label="Close">×</button>
+        </div>
+        <p class="close-confirmation">Download or import JSON backups between app copies. Importing replaces the data currently open in this app. A local backup from before Supabase sign-in is kept here if available.</p>
+        <input id="jsonImportFile" type="file" accept=".json,application/json" hidden />
+        <div class="dialog-actions">
+          <button class="button secondary" id="exportJsonButton" type="button">Download JSON</button>
+          <button class="button secondary" id="exportMigrationBackupButton" type="button" hidden>Download previous local backup</button>
+          <button class="button secondary" id="importJsonButton" type="button">Import JSON</button>
+          <button class="button secondary" value="cancel">Close</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status"></div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+window.GARAGE_SUPABASE_CONFIG = Object.freeze({
+  projectUrl: "https://kevllozopkjkuqdopcoi.supabase.co",
+  publishableKey: "sb_publishable_QKsSFJGR4HRIdYN3LWZFvA_7k0ePdGT"
+});
+
+    </script>
+    <script>
+const STORAGE_KEY = "garage-cases-v2";
+const LAN_PENDING_KEY = `${STORAGE_KEY}-lan-pending`;
+const SUPABASE_LOCAL_BACKUP_KEY = `${STORAGE_KEY}-pre-supabase`;
+const deleteIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/></svg>';
+
+const seed = {
+  vehicles: [
+    { id: "v-1", model: "2021 BMW 530i", identifier: "CA 7421", vin: "WBA5R1C55LA123456" }
+  ],
+  cases: [
+    {
+      id: "c-1048", number: 1048, vehicleId: "v-1", mileage: 48320,
+      entryDate: "2026-11-14", complaint: "Bluetooth calls are poor quality. The customer cannot be heard clearly.",
+      status: "open", deliveryDate: "", faultCodes: [], notes: "Communication fault stored in the head unit.",
+      cause: "Damaged microphone loom connector.", solution: "Replace connector pins and secure the loom.",
+      tasks: [
+        { id: 1, name: "Scan vehicle control units", done: true, completedAt: "2026-11-14T09:12" },
+        { id: 2, name: "Test microphone and wiring", done: true, completedAt: "2026-11-14T10:35" },
+        { id: 3, name: "Inspect Bluetooth control module", done: false, completedAt: "" }
+      ]
+    }
+  ]
+};
+
+let store = loadStore();
+let activeCaseId = null;
+let selectedVehicleId = null;
+let editingTaskId = null;
+let sharedRevision = 0;
+let sharedReady = false;
+let sharedSaveInProgress = false;
+let queuedSharedSnapshot = null;
+let sharedSaveTimer = null;
+let sharedErrorMessage = "";
+let lanSyncEnabled = false;
+let lanSocket = null;
+let lanRevision = 0;
+let lanPendingSnapshot = null;
+let lanInFlightSnapshot = null;
+let lanDeferredMessage = null;
+let lanReconnectDelay = 1000;
+let lanReconnectTimer = null;
+let lanSendTimer = null;
+let lanErrorMessage = "";
+let supabaseEnabled = false;
+let supabaseClient = null;
+let supabaseGarageId = null;
+let supabaseRevision = 0;
+let supabaseReady = false;
+let supabaseRealtimeConnected = false;
+let supabaseChannel = null;
+let supabaseQueuedSnapshot = null;
+let supabaseInFlightSnapshot = null;
+let supabaseSaveInProgress = false;
+let supabaseSaveTimer = null;
+let supabaseRefreshTimer = null;
+let supabaseDeferredSnapshot = null;
+let supabaseAuthUserId = null;
+let supabaseSetupInProgress = false;
+let supabaseErrorMessage = "";
+
+function loadStore() {
+  try {
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(seed);
+    data.cases.forEach(item => { item.faultCodes = normalizeFaultCodes(item.faultCodes); });
+    return data;
+  }
+  catch { return structuredClone(seed); }
+}
+function normalizeFaultCodes(value) {
+  const codes = Array.isArray(value) ? value : typeof value === "string" ? value.split(/\r?\n/) : [];
+  return codes.map(code => String(code ?? "").trim()).filter(Boolean);
+}
+function sharedScriptAvailable() {
+  return typeof google !== "undefined" && google.script && google.script.run;
+}
+function setSyncStatus(message, state = "") {
+  const status = document.getElementById("syncStatus");
+  status.textContent = message;
+  status.className = `sync-status ${state}`;
+}
+function reportSharedError(context, error) {
+  const message = `${context}: ${error.message}`;
+  setSyncStatus("Sync error", "error");
+  if (message !== sharedErrorMessage) showToast(message);
+  sharedErrorMessage = message;
+}
+function callSharedServer(method, ...args) {
+  return new Promise((resolve, reject) => {
+    const runner = google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(error => reject(new Error(error?.message || String(error))));
+    if (method === "getSharedStore") runner.getSharedStore();
+    else runner.saveSharedStore(...args);
+  });
+}
+function applySharedSnapshot(snapshot) {
+  const data = JSON.parse(snapshot.data);
+  if (!data || !Array.isArray(data.vehicles) || !Array.isArray(data.cases)) {
+    throw new Error("The shared sheet contains invalid app data.");
+  }
+  data.cases.forEach(item => {
+    item.faultCodes = normalizeFaultCodes(item.faultCodes);
+    item.tasks = Array.isArray(item.tasks) ? item.tasks : [];
+    item.tasks.forEach(task => { task.result = task.result || ""; });
+  });
+  store = data;
+  sharedRevision = Number(snapshot.revision) || 0;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  renderCases();
+  renderVehicles();
+  if (activeCaseId && getActiveCase()) renderDetail();
+}
+function hasActiveEditor() {
+  return Boolean(document.querySelector("dialog[open]") ||
+    (document.activeElement && document.activeElement.matches("input, textarea, select")));
+}
+async function flushSharedStore() {
+  if (!sharedReady || sharedSaveInProgress || !queuedSharedSnapshot) return;
+  const snapshot = queuedSharedSnapshot;
+  queuedSharedSnapshot = null;
+  sharedSaveInProgress = true;
+  let retryScheduled = false;
+  try {
+    const result = await callSharedServer("saveSharedStore", snapshot, sharedRevision);
+    if (!result.ok) {
+      sharedRevision = Number(result.revision) || 0;
+      const overwrite = window.confirm(
+        "The shared sheet changed since your last sync. Overwrite your friend's latest changes with yours?"
+      );
+      if (overwrite) queuedSharedSnapshot = JSON.stringify(store);
+      else if (result.data) {
+        applySharedSnapshot(result);
+        showToast("Loaded the latest shared data; your change was not saved");
+      }
+    } else {
+      sharedRevision = Number(result.revision) || sharedRevision;
+      sharedErrorMessage = "";
+      setSyncStatus("Shared · synced", "connected");
+    }
+  } catch (error) {
+    queuedSharedSnapshot = snapshot;
+    reportSharedError("Could not sync to Google Sheets", error);
+    setTimeout(flushSharedStore, 10000);
+    retryScheduled = true;
+  } finally {
+    sharedSaveInProgress = false;
+    if (queuedSharedSnapshot && !retryScheduled) setTimeout(flushSharedStore, 0);
+  }
+}
+async function pollSharedStore() {
+  try {
+    if (sharedReady && !sharedSaveInProgress && !queuedSharedSnapshot && !hasActiveEditor()) {
+      const snapshot = await callSharedServer("getSharedStore");
+      if (snapshot.data && (Number(snapshot.revision) !== sharedRevision ||
+          snapshot.data !== JSON.stringify(store))) {
+        applySharedSnapshot(snapshot);
+        showToast("Shared data updated");
+      }
+      sharedErrorMessage = "";
+      setSyncStatus("Shared · synced", "connected");
+    }
+  } catch (error) {
+    reportSharedError("Could not refresh shared data", error);
+  } finally {
+    if (sharedReady) setTimeout(pollSharedStore, 5000);
+  }
+}
+async function initializeSharedStore() {
+  sharedReady = false;
+  if (!sharedScriptAvailable()) {
+    setSyncStatus("Local only");
+    return;
+  }
+  document.querySelector("main").inert = true;
+  setSyncStatus("Connecting…");
+  try {
+    const snapshot = await callSharedServer("getSharedStore");
+    sharedRevision = Number(snapshot.revision) || 0;
+    sharedReady = true;
+    if (snapshot.data) applySharedSnapshot(snapshot);
+    else {
+      queuedSharedSnapshot = JSON.stringify(store);
+      await flushSharedStore();
+    }
+    if (!queuedSharedSnapshot) setSyncStatus("Shared · synced", "connected");
+    setTimeout(pollSharedStore, 5000);
+  } catch (error) {
+    sharedReady = false;
+    reportSharedError("Could not connect to Google Sheets", error);
+  } finally {
+    document.querySelector("main").inert = false;
+  }
+}
+function saveStore() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  if (supabaseEnabled) {
+    queueSupabaseSnapshot();
+    return;
+  }
+  if (lanSyncEnabled) {
+    queueLanSnapshot();
+    return;
+  }
+  if (sharedScriptAvailable() && sharedReady) {
+    queuedSharedSnapshot = JSON.stringify(store);
+    setSyncStatus("Syncing…");
+    clearTimeout(sharedSaveTimer);
+    sharedSaveTimer = setTimeout(flushSharedStore, 500);
+  }
+}
+function initializeSynchronization() {
+  if (isSupabaseConfigured()) {
+    initializeSupabaseAuth().catch(error => {
+      reportSupabaseError("Could not initialize Supabase", error);
+      showAuthDialog(`Supabase authentication is unavailable: ${error.message || error}`);
+    });
+    return;
+  }
+  if (sharedScriptAvailable()) {
+    initializeSharedStore();
+    return;
+  }
+  if (location.protocol === "http:") {
+    initializeLanSync();
+    return;
+  }
+  setSyncStatus(location.protocol === "https:" ? "Supabase not configured" : "Local only");
+}
+function isSupabaseConfigured() {
+  const config = window.GARAGE_SUPABASE_CONFIG;
+  return Boolean(
+    config &&
+    typeof config.projectUrl === "string" &&
+    config.projectUrl.startsWith("https://") &&
+    !config.projectUrl.includes("YOUR_PROJECT_REF") &&
+    typeof config.publishableKey === "string" &&
+    config.publishableKey.length > 10 &&
+    !config.publishableKey.includes("YOUR_SUPABASE")
+  );
+}
+function setAuthMessage(message, isError = false) {
+  const target = document.getElementById("authMessage");
+  target.textContent = message;
+  target.classList.toggle("auth-error", isError);
+}
+function setSupabaseConnectedStatus() {
+  if (supabaseRealtimeConnected) setSyncStatus("Connected", "connected");
+  else setSyncStatus("Saved · Realtime reconnecting", "error");
+}
+function showAuthDialog(message, allowSignOut = false) {
+  document.querySelector("main").inert = true;
+  document.getElementById("authSignOutButton").hidden = !allowSignOut;
+  setAuthMessage(message);
+  const dialog = document.getElementById("authDialog");
+  if (!dialog.open) dialog.showModal();
+}
+async function initializeSupabaseAuth() {
+  supabaseEnabled = true;
+  if (!window.supabase || typeof window.supabase.createClient !== "function") {
+    throw new Error("Could not load the Supabase client. Check the network and refresh.");
+  }
+  const config = window.GARAGE_SUPABASE_CONFIG;
+  supabaseClient = window.supabase.createClient(config.projectUrl, config.publishableKey, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+  document.querySelector("main").inert = true;
+  setSyncStatus("Checking Supabase session…");
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT") {
+      handleSupabaseSignedOut();
+      return;
+    }
+    if (session) {
+      initializeSupabaseSession(session).catch(error => {
+        reportSupabaseError("Could not load the shared garage", error);
+        showAuthDialog(`Could not load the shared garage: ${error.message || error}`, true);
+      });
+    }
+  });
+  const { data, error } = await supabaseClient.auth.getSession();
+  if (error) throw error;
+  if (data.session) {
+    await initializeSupabaseSession(data.session);
+  } else {
+    setSyncStatus("Sign in required");
+    showAuthDialog("Sign in with an authorized account to access shared records.");
+  }
+}
+async function initializeSupabaseSession(session) {
+  if (!session?.user?.id) throw new Error("Supabase returned an invalid user session.");
+  if (supabaseAuthUserId === session.user.id && (supabaseReady || supabaseSetupInProgress)) return;
+  supabaseAuthUserId = session.user.id;
+  supabaseSetupInProgress = true;
+  document.querySelector("main").inert = true;
+  setSyncStatus("Checking garage access…");
+  try {
+    const { data: membership, error } = await supabaseClient
+      .from("garage_members")
+      .select("garage_id")
+      .eq("user_id", session.user.id)
+      .limit(1)
+      .maybeSingle();
+    if (error) throw error;
+    if (!membership) {
+      supabaseGarageId = null;
+      supabaseReady = false;
+      setSyncStatus("Access not authorized", "error");
+      showAuthDialog("This account is not a member of Garage Workshop yet. Ask the owner to add your account, then sign out and back in.", true);
+      return;
+    }
+
+    supabaseGarageId = membership.garage_id;
+    const snapshot = await fetchSupabaseSnapshot();
+    const localData = localStorage.getItem(STORAGE_KEY);
+    if (localData && !localStorage.getItem(SUPABASE_LOCAL_BACKUP_KEY)) {
+      localStorage.setItem(SUPABASE_LOCAL_BACKUP_KEY, localData);
+      updateMigrationBackupButton();
+    }
+    supabaseRevision = snapshot.revision;
+    applySupabaseSnapshot(snapshot.data);
+    supabaseReady = true;
+    supabaseErrorMessage = "";
+    updateAccountButton(session.user.email);
+    document.getElementById("authDialog").close();
+    document.querySelector("main").inert = false;
+    subscribeToSupabaseChanges();
+    if (localData) {
+      showToast("Previous local records are preserved in Data transfer → Download previous local backup");
+    }
+  } finally {
+    supabaseSetupInProgress = false;
+  }
+}
+async function fetchSupabaseSnapshot() {
+  const { data, error } = await supabaseClient.rpc("get_garage_snapshot", {
+    p_garage_id: supabaseGarageId
+  });
+  if (error) throw error;
+  const revision = Number(data?.revision);
+  const snapshot = data?.data;
+  if (!Number.isInteger(revision) || revision < 0 ||
+      !snapshot || !Array.isArray(snapshot.vehicles) || !Array.isArray(snapshot.cases)) {
+    throw new Error("Supabase returned an invalid garage snapshot.");
+  }
+  snapshot.cases.forEach(item => {
+    item.faultCodes = normalizeFaultCodes(item.faultCodes);
+    item.tasks = Array.isArray(item.tasks) ? item.tasks : [];
+    item.tasks.forEach(task => { task.result = task.result || ""; });
+  });
+  return { revision, data: snapshot };
+}
+function applySupabaseSnapshot(data) {
+  if (!data || !Array.isArray(data.vehicles) || !Array.isArray(data.cases)) {
+    reportSupabaseError("The shared garage contains invalid data", new Error("Expected vehicle and case lists."));
+    return;
+  }
+  data.cases.forEach(item => {
+    item.faultCodes = normalizeFaultCodes(item.faultCodes);
+    item.tasks = Array.isArray(item.tasks) ? item.tasks : [];
+    item.tasks.forEach(task => { task.result = task.result || ""; });
+  });
+  store = data;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  if (selectedVehicleId && !getVehicle(selectedVehicleId)) selectedVehicleId = null;
+  if (activeCaseId && !getActiveCase()) {
+    activeCaseId = null;
+    showView("cases");
+  }
+  document.getElementById("allCasesButton").hidden = !selectedVehicleId;
+  document.getElementById("casesHeading").textContent = selectedVehicleId
+    ? `Cases — ${getVehicle(selectedVehicleId).model}`
+    : "Cases";
+  renderCases();
+  renderVehicles();
+  if (activeCaseId) renderDetail();
+}
+function serializeSupabaseStore() {
+  return {
+    vehicles: store.vehicles,
+    cases: store.cases.map(item => ({
+      ...item,
+      faultCodes: normalizeFaultCodes(item.faultCodes),
+      tasks: (item.tasks || []).map(task => ({ ...task, result: task.result || "" }))
+    }))
+  };
+}
+function queueSupabaseSnapshot() {
+  if (!supabaseReady) return;
+  const serialized = JSON.stringify(serializeSupabaseStore());
+  if (supabaseQueuedSnapshot) {
+    supabaseQueuedSnapshot.data = serialized;
+  } else {
+    supabaseQueuedSnapshot = { baseRevision: supabaseRevision, data: serialized };
+  }
+  setSyncStatus("Syncing…");
+  clearTimeout(supabaseSaveTimer);
+  supabaseSaveTimer = setTimeout(flushSupabaseSnapshot, 250);
+}
+async function flushSupabaseSnapshot() {
+  supabaseSaveTimer = null;
+  if (!supabaseReady || supabaseSaveInProgress || !supabaseQueuedSnapshot) return;
+  const snapshot = supabaseQueuedSnapshot;
+  supabaseQueuedSnapshot = null;
+  supabaseSaveInProgress = true;
+  supabaseInFlightSnapshot = snapshot.data;
+  try {
+    const { data, error } = await supabaseClient.rpc("apply_garage_snapshot", {
+      p_garage_id: supabaseGarageId,
+      p_snapshot: JSON.parse(snapshot.data),
+      p_expected_revision: snapshot.baseRevision
+    });
+    if (error) throw error;
+    if (!data?.ok) {
+      const remote = await fetchSupabaseSnapshot();
+      supabaseSaveInProgress = false;
+      supabaseInFlightSnapshot = null;
+      await handleSupabaseRemoteSnapshot(remote, true);
+      return;
+    }
+    supabaseRevision = Number(data.revision);
+    if (!Number.isInteger(supabaseRevision)) throw new Error("Supabase returned an invalid revision.");
+    supabaseErrorMessage = "";
+    if (supabaseQueuedSnapshot) supabaseQueuedSnapshot.baseRevision = supabaseRevision;
+    setSupabaseConnectedStatus();
+  } catch (error) {
+    if (!supabaseQueuedSnapshot) supabaseQueuedSnapshot = snapshot;
+    reportSupabaseError("Could not save shared records", error);
+    clearTimeout(supabaseSaveTimer);
+    supabaseSaveTimer = setTimeout(flushSupabaseSnapshot, 3000);
+  } finally {
+    supabaseSaveInProgress = false;
+    supabaseInFlightSnapshot = null;
+    if (supabaseDeferredSnapshot?.refresh && !hasActiveEditor()) {
+      supabaseDeferredSnapshot = null;
+      scheduleSupabaseRefresh();
+    }
+    if (supabaseQueuedSnapshot && supabaseReady && !supabaseSaveTimer) {
+      supabaseSaveTimer = setTimeout(flushSupabaseSnapshot, 0);
+    }
+  }
+}
+function reportSupabaseError(context, error) {
+  const message = `${context}: ${error?.message || String(error)}`;
+  setSyncStatus("Supabase sync error", "error");
+  if (message !== supabaseErrorMessage) showToast(message);
+  supabaseErrorMessage = message;
+}
+function subscribeToSupabaseChanges() {
+  if (supabaseChannel) supabaseClient.removeChannel(supabaseChannel);
+  const channel = supabaseClient.channel(`garage-state-${supabaseGarageId}`)
+    .on("postgres_changes", {
+      event: "UPDATE",
+      schema: "public",
+      table: "garage_sync_state",
+      filter: `garage_id=eq.${supabaseGarageId}`
+    }, payload => {
+      const revision = Number(payload.new?.revision);
+      if (Number.isInteger(revision) && revision > supabaseRevision) scheduleSupabaseRefresh();
+    })
+    .subscribe(status => {
+      if (supabaseChannel !== channel) return;
+      if (status === "SUBSCRIBED") {
+        supabaseRealtimeConnected = true;
+        supabaseErrorMessage = "";
+        setSyncStatus("Connected", "connected");
+        scheduleSupabaseRefresh();
+      } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+        supabaseRealtimeConnected = false;
+        setSyncStatus("Disconnected", "error");
+      }
+    });
+  supabaseChannel = channel;
+}
+function scheduleSupabaseRefresh() {
+  if (!supabaseReady) return;
+  if (hasActiveEditor() || supabaseSaveInProgress) {
+    supabaseDeferredSnapshot = { refresh: true };
+    setSyncStatus("Update waiting", "error");
+    return;
+  }
+  clearTimeout(supabaseRefreshTimer);
+  supabaseRefreshTimer = setTimeout(refreshSupabaseSnapshot, 100);
+}
+async function refreshSupabaseSnapshot() {
+  supabaseRefreshTimer = null;
+  if (!supabaseReady) return;
+  try {
+    const snapshot = await fetchSupabaseSnapshot();
+    await handleSupabaseRemoteSnapshot(snapshot, false);
+  } catch (error) {
+    reportSupabaseError("Could not refresh shared records", error);
+  }
+}
+async function handleSupabaseRemoteSnapshot(snapshot, conflict) {
+  if (snapshot.revision <= supabaseRevision) return;
+  if (hasActiveEditor()) {
+    supabaseDeferredSnapshot = { snapshot, conflict };
+    setSyncStatus("Update waiting", "error");
+    return;
+  }
+  if (supabaseQueuedSnapshot || conflict) {
+    const localData = JSON.stringify(serializeSupabaseStore());
+    if (JSON.stringify(snapshot.data) === localData) {
+      supabaseRevision = snapshot.revision;
+      supabaseQueuedSnapshot = null;
+      setSupabaseConnectedStatus();
+      return;
+    }
+    const keepLocal = window.confirm(
+      "The shared garage changed while this device had unsaved changes. Press OK to replace the shared data with this device's version, or Cancel to load the latest shared version."
+    );
+    supabaseRevision = snapshot.revision;
+    if (keepLocal) {
+      supabaseQueuedSnapshot = { baseRevision: supabaseRevision, data: localData };
+      setSyncStatus("Syncing…");
+      clearTimeout(supabaseSaveTimer);
+      supabaseSaveTimer = setTimeout(flushSupabaseSnapshot, 0);
+    } else {
+      supabaseQueuedSnapshot = null;
+      applySupabaseSnapshot(snapshot.data);
+      setSupabaseConnectedStatus();
+      showToast("Loaded the latest shared records");
+    }
+    return;
+  }
+  applySupabaseSnapshot(snapshot.data);
+  supabaseRevision = snapshot.revision;
+  setSupabaseConnectedStatus();
+  showToast("Shared records updated");
+}
+function applyDeferredSupabaseSnapshot() {
+  if (!supabaseDeferredSnapshot || hasActiveEditor()) return;
+  const deferred = supabaseDeferredSnapshot;
+  supabaseDeferredSnapshot = null;
+  if (deferred.refresh) {
+    scheduleSupabaseRefresh();
+  } else {
+    handleSupabaseRemoteSnapshot(deferred.snapshot, deferred.conflict);
+  }
+}
+function handleSupabaseSignedOut() {
+  supabaseReady = false;
+  supabaseRealtimeConnected = false;
+  supabaseGarageId = null;
+  supabaseAuthUserId = null;
+  supabaseQueuedSnapshot = null;
+  supabaseInFlightSnapshot = null;
+  if (supabaseChannel) {
+    supabaseClient.removeChannel(supabaseChannel);
+    supabaseChannel = null;
+  }
+  document.querySelector("main").inert = true;
+  setSyncStatus("Signed out");
+  showAuthDialog("Sign in with an authorized account to access shared records.");
+}
+function updateAccountButton(email) {
+  const button = document.getElementById("accountButton");
+  button.textContent = email ? email.slice(0, 2).toUpperCase() : "WS";
+  button.title = email ? `Signed in as ${email}. Click to sign out.` : "Workshop account";
+  button.setAttribute("aria-label", email ? `Sign out ${email}` : "Workshop account");
+}
+function updateMigrationBackupButton() {
+  document.getElementById("exportMigrationBackupButton").hidden =
+    !localStorage.getItem(SUPABASE_LOCAL_BACKUP_KEY);
+}
+function downloadJsonBackup(data, filename) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {
+    type: "application/json;charset=utf-8"
+  }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+async function performSupabaseAuth(action) {
+  if (!supabaseClient) return;
+  if (!document.getElementById("authForm").reportValidity()) return;
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  setAuthMessage(action === "signUp" ? "Creating account…" : "Signing in…");
+  try {
+    const result = action === "signUp"
+      ? await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: location.href.split("#")[0] }
+        })
+      : await supabaseClient.auth.signInWithPassword({ email, password });
+    if (result.error) throw result.error;
+    if (action === "signUp" && !result.data.session) {
+      setAuthMessage("Account created. Confirm the email, then sign in.");
+    } else if (result.data.session) {
+      await initializeSupabaseSession(result.data.session);
+    }
+  } catch (error) {
+    setAuthMessage(error.message || "Authentication failed.", true);
+  }
+}
+document.getElementById("authForm").addEventListener("submit", event => {
+  event.preventDefault();
+  performSupabaseAuth("signIn");
+});
+document.getElementById("authSignUpButton").addEventListener("click", () =>
+  performSupabaseAuth("signUp"));
+document.getElementById("authSignOutButton").addEventListener("click", async () => {
+  if (!supabaseClient) return;
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) reportSupabaseError("Could not sign out", error);
+});
+document.getElementById("accountButton").addEventListener("click", async () => {
+  if (!supabaseEnabled || !supabaseClient || !supabaseReady) return;
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) reportSupabaseError("Could not sign out", error);
+});
+function restoreLanPendingSnapshot() {
+  try {
+    const pending = JSON.parse(localStorage.getItem(LAN_PENDING_KEY));
+    if (pending && Number.isInteger(pending.baseRevision) && typeof pending.data === "string") {
+      JSON.parse(pending.data);
+      return pending;
+    }
+  } catch (error) {
+    console.error("Could not restore a pending LAN sync.", error);
+  }
+  localStorage.removeItem(LAN_PENDING_KEY);
+  return null;
+}
+function persistLanPendingSnapshot() {
+  if (lanPendingSnapshot) localStorage.setItem(LAN_PENDING_KEY, JSON.stringify(lanPendingSnapshot));
+  else localStorage.removeItem(LAN_PENDING_KEY);
+}
+function initializeLanSync() {
+  lanSyncEnabled = true;
+  lanPendingSnapshot = restoreLanPendingSnapshot();
+  setSyncStatus("Connecting…");
+  connectLanSocket();
+}
+function connectLanSocket() {
+  if (!lanSyncEnabled || lanSocket || lanReconnectTimer) return;
+  const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+  let socket;
+  try {
+    socket = new WebSocket(`${protocol}//${location.host}/ws`);
+  } catch (error) {
+    setSyncStatus("Disconnected", "error");
+    const delay = lanReconnectDelay;
+    lanReconnectDelay = Math.min(lanReconnectDelay * 2, 30000);
+    lanReconnectTimer = setTimeout(() => {
+      lanReconnectTimer = null;
+      connectLanSocket();
+    }, delay);
+    return;
+  }
+  lanSocket = socket;
+  socket.addEventListener("open", () => {
+    setSyncStatus("Connected", "connected");
+  });
+  socket.addEventListener("message", event => {
+    let message;
+    try {
+      message = JSON.parse(event.data);
+    } catch (error) {
+      reportLanError("The server sent an invalid sync message");
+      return;
+    }
+    handleLanMessage(message);
+  });
+  socket.addEventListener("error", () => socket.close());
+  socket.addEventListener("close", event => {
+    if (lanSocket !== socket) return;
+    lanSocket = null;
+    lanInFlightSnapshot = null;
+    if (event.code === 4401) {
+      window.location.assign("/login");
+      return;
+    }
+    setSyncStatus("Disconnected", "error");
+    const delay = lanReconnectDelay;
+    lanReconnectDelay = Math.min(lanReconnectDelay * 2, 30000);
+    lanReconnectTimer = setTimeout(() => {
+      lanReconnectTimer = null;
+      connectLanSocket();
+    }, delay);
+  });
+}
+function reportLanError(message) {
+  setSyncStatus("Sync error", "error");
+  if (message !== lanErrorMessage) showToast(message);
+  lanErrorMessage = message;
+}
+function queueLanSnapshot() {
+  const serialized = JSON.stringify(store);
+  if (lanPendingSnapshot) lanPendingSnapshot.data = serialized;
+  else lanPendingSnapshot = { baseRevision: lanRevision, data: serialized };
+  persistLanPendingSnapshot();
+  const connected = lanSocket?.readyState === WebSocket.OPEN;
+  setSyncStatus(connected ? "Syncing…" : "Disconnected", connected ? "connected" : "error");
+  clearTimeout(lanSendTimer);
+  lanSendTimer = setTimeout(sendLanSnapshot, 150);
+}
+function sendLanSnapshot() {
+  if (!lanSocket || lanSocket.readyState !== WebSocket.OPEN || !lanPendingSnapshot || lanInFlightSnapshot) return;
+  try {
+    lanInFlightSnapshot = lanPendingSnapshot.data;
+    lanSocket.send(JSON.stringify({
+      type: "change",
+      baseRevision: lanPendingSnapshot.baseRevision,
+      data: JSON.parse(lanPendingSnapshot.data)
+    }));
+  } catch (error) {
+    lanInFlightSnapshot = null;
+    reportLanError(`Could not send changes to the LAN server: ${error.message}`);
+  }
+}
+function sendLanInitialization() {
+  if (!lanSocket || lanSocket.readyState !== WebSocket.OPEN) return;
+  const serialized = JSON.stringify(store);
+  lanPendingSnapshot = { baseRevision: 0, data: serialized };
+  persistLanPendingSnapshot();
+  lanInFlightSnapshot = serialized;
+  try {
+    lanSocket.send(JSON.stringify({ type: "initialize", data: JSON.parse(serialized) }));
+  } catch (error) {
+    lanInFlightSnapshot = null;
+    reportLanError(`Could not initialize the shared data: ${error.message}`);
+    lanSocket.close();
+  }
+}
+function handleLanMessage(message) {
+  if (!message || typeof message.type !== "string") {
+    reportLanError("The server sent an unsupported sync message");
+    return;
+  }
+  if (message.type === "snapshot") {
+    handleLanSnapshot(message);
+    return;
+  }
+  if (message.type === "saved") {
+    lanRevision = Number(message.revision) || lanRevision;
+    lanReconnectDelay = 1000;
+    lanErrorMessage = "";
+    const savedSnapshot = lanInFlightSnapshot;
+    lanInFlightSnapshot = null;
+    if (lanPendingSnapshot && lanPendingSnapshot.data === savedSnapshot) {
+      lanPendingSnapshot = null;
+      persistLanPendingSnapshot();
+    } else if (lanPendingSnapshot) {
+      lanPendingSnapshot.baseRevision = lanRevision;
+      persistLanPendingSnapshot();
+    }
+    if (lanPendingSnapshot) {
+      setTimeout(sendLanSnapshot, 0);
+    } else {
+      setSyncStatus("Connected", "connected");
+    }
+    return;
+  }
+  if (message.type === "conflict") {
+    lanInFlightSnapshot = null;
+    if (hasActiveEditor()) {
+      lanDeferredMessage = message;
+      setSyncStatus("Update waiting", "error");
+      return;
+    }
+    resolveLanConflict(message);
+    return;
+  }
+  if (message.type === "error") {
+    lanInFlightSnapshot = null;
+    reportLanError(message.message || "The LAN server could not save the change");
+    if (message.retryable && lanPendingSnapshot) {
+      const delay = lanReconnectDelay;
+      lanReconnectDelay = Math.min(lanReconnectDelay * 2, 30000);
+      setTimeout(sendLanSnapshot, delay);
+    }
+  }
+}
+function handleLanSnapshot(message) {
+  if (!Number.isInteger(message.revision) || message.revision < 0) {
+    reportLanError("The server sent an invalid data revision");
+    return;
+  }
+  if (message.data === null) {
+    lanRevision = message.revision;
+    sendLanInitialization();
+    return;
+  }
+  if (!message.data || !Array.isArray(message.data.vehicles) || !Array.isArray(message.data.cases)) {
+    reportLanError("The server sent invalid garage data");
+    return;
+  }
+  if (hasActiveEditor()) {
+    if (!lanDeferredMessage || message.revision >= lanDeferredMessage.revision) {
+      lanDeferredMessage = message;
+    }
+    setSyncStatus("Update waiting", "error");
+    return;
+  }
+
+  lanRevision = message.revision;
+  lanReconnectDelay = 1000;
+  lanErrorMessage = "";
+  const remoteData = JSON.stringify(message.data);
+  if (lanPendingSnapshot && lanPendingSnapshot.data !== remoteData) {
+    if (lanPendingSnapshot.baseRevision === lanRevision) {
+      lanPendingSnapshot.baseRevision = lanRevision;
+      persistLanPendingSnapshot();
+      sendLanSnapshot();
+    } else {
+      resolveLanConflict(message);
+    }
+    return;
+  }
+  if (lanPendingSnapshot) {
+    lanPendingSnapshot = null;
+    persistLanPendingSnapshot();
+  }
+  if (remoteData !== JSON.stringify(store)) {
+    applyLanSnapshot(message.data);
+    showToast("Shared data updated");
+  }
+  setSyncStatus("Connected", "connected");
+}
+function resolveLanConflict(message) {
+  if (message.data && JSON.stringify(message.data) === JSON.stringify(store)) {
+    lanRevision = message.revision;
+    lanPendingSnapshot = null;
+    lanInFlightSnapshot = null;
+    persistLanPendingSnapshot();
+    setSyncStatus("Connected", "connected");
+    return;
+  }
+  const keepLocal = window.confirm(
+    "The shared data changed while this laptop had unsaved changes. Press OK to replace the shared data with this laptop's version, or Cancel to load the latest shared version."
+  );
+  lanRevision = message.revision;
+  lanInFlightSnapshot = null;
+  if (keepLocal) {
+    lanPendingSnapshot = {
+      baseRevision: lanRevision,
+      data: JSON.stringify(store)
+    };
+    persistLanPendingSnapshot();
+    setSyncStatus("Syncing…");
+    sendLanSnapshot();
+  } else {
+    lanPendingSnapshot = null;
+    persistLanPendingSnapshot();
+    applyLanSnapshot(message.data);
+    setSyncStatus("Connected", "connected");
+    showToast("Loaded the latest shared data");
+  }
+}
+function applyLanSnapshot(data) {
+  if (!data || !Array.isArray(data.vehicles) || !Array.isArray(data.cases)) {
+    reportLanError("The server sent invalid garage data");
+    return;
+  }
+  data.cases.forEach(item => {
+    item.faultCodes = normalizeFaultCodes(item.faultCodes);
+    item.tasks = Array.isArray(item.tasks) ? item.tasks : [];
+    item.tasks.forEach(task => { task.result = task.result || ""; });
+  });
+  store = data;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  if (selectedVehicleId && !getVehicle(selectedVehicleId)) selectedVehicleId = null;
+  if (activeCaseId && !getActiveCase()) {
+    activeCaseId = null;
+    showView("cases");
+  }
+  document.getElementById("allCasesButton").hidden = !selectedVehicleId;
+  document.getElementById("casesHeading").textContent = selectedVehicleId
+    ? `Cases — ${getVehicle(selectedVehicleId).model}`
+    : "Cases";
+  renderCases();
+  renderVehicles();
+  if (activeCaseId) renderDetail();
+}
+function applyDeferredLanMessage() {
+  if (!lanDeferredMessage || hasActiveEditor()) return;
+  const message = lanDeferredMessage;
+  lanDeferredMessage = null;
+  handleLanMessage(message);
+}
+function applyDeferredSyncUpdates() {
+  setTimeout(() => {
+    applyDeferredLanMessage();
+    applyDeferredSupabaseSnapshot();
+  }, 0);
+}
+document.addEventListener("focusout", applyDeferredSyncUpdates);
+document.querySelectorAll("dialog").forEach(dialog =>
+  dialog.addEventListener("close", applyDeferredSyncUpdates));
+function escapeHtml(value) {
+  const span = document.createElement("span");
+  span.textContent = value ?? "";
+  return span.innerHTML;
+}
+function normalize(value) { return value.trim().toUpperCase().replace(/[\s-]+/g, ""); }
+function formatDate(value, withTime = false) {
+  if (!value) return "";
+  const date = new Date(value.includes("T") ? value : `${value}T12:00:00`);
+  return new Intl.DateTimeFormat("en-GB", withTime
+    ? { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }
+    : { day: "2-digit", month: "short", year: "numeric" }).format(date).replace(",", " ·");
+}
+function getVehicle(id) { return store.vehicles.find(vehicle => vehicle.id === id); }
+function getActiveCase() { return store.cases.find(item => item.id === activeCaseId); }
+
+function renderCases() {
+  const search = document.getElementById("caseSearch").value.trim().toLowerCase();
+  const cases = store.cases
+    .filter(item => {
+      if (selectedVehicleId && item.vehicleId !== selectedVehicleId) return false;
+      if (!selectedVehicleId && item.status !== "open") return false;
+      const vehicle = getVehicle(item.vehicleId);
+      const haystack = `${vehicle?.model} ${vehicle?.identifier} ${item.complaint}`.toLowerCase();
+      return haystack.includes(search);
+    })
+    .sort((a, b) => a.entryDate.localeCompare(b.entryDate));
+
+  document.getElementById("caseCount").textContent =
+    `${cases.length} ${cases.length === 1 ? "case" : "cases"}`;
+  document.getElementById("emptyCases").hidden = cases.length !== 0;
+  document.getElementById("casesTable").innerHTML = cases.map(item => {
+    const vehicle = getVehicle(item.vehicleId);
+    const done = item.tasks.filter(task => task.done).length;
+    return `
+      <tr class="case-row" data-id="${item.id}" tabindex="0">
+        <td><strong>${escapeHtml(vehicle?.model || "Unknown vehicle")}</strong></td>
+        <td>${escapeHtml(vehicle?.identifier || "—")}</td>
+        <td class="complaint-cell">${escapeHtml(item.complaint)}</td>
+        <td>${formatDate(item.entryDate)}</td>
+        <td><span class="task-count">${done}/${item.tasks.length}</span></td>
+        <td><span class="status-badge ${item.status === "closed" ? "closed" : ""}"><span></span>${item.status === "closed" ? "Closed" : "Open"}</span></td>
+        <td class="table-action-cell"><button class="button icon-only delete-case-button" data-id="${item.id}" type="button" aria-label="Delete case #${item.number}" title="Delete case">${deleteIcon}</button></td>
+      </tr>`;
+  }).join("");
+}
+
+function renderVehicles() {
+  document.getElementById("vehiclesList").innerHTML = store.vehicles.map(vehicle => {
+    const caseCount = store.cases.filter(item => item.vehicleId === vehicle.id && item.status === "open").length;
+    return `<tr class="vehicle-row" data-id="${vehicle.id}" tabindex="0" aria-label="View cases for ${escapeHtml(vehicle.model)}">
+      <td><strong>${escapeHtml(vehicle.model)}</strong></td>
+      <td>${escapeHtml(vehicle.identifier || "—")}</td>
+      <td>${caseCount}</td>
+      <td class="table-action-cell"><button class="button icon-only delete-vehicle-button" data-id="${vehicle.id}" type="button" aria-label="Delete ${escapeHtml(vehicle.model)}" title="Delete vehicle">${deleteIcon}</button></td>
+    </tr>`;
+  }).join("");
+  document.getElementById("emptyVehicles").hidden = store.vehicles.length !== 0;
+}
+
+function showView(name) {
+  ["casesView", "vehiclesView", "detailView"].forEach(id => {
+    document.getElementById(id).hidden = id !== `${name}View`;
+  });
+  document.querySelectorAll(".nav-link").forEach(button =>
+    button.classList.toggle("active", button.dataset.view === name));
+}
+
+function openVehicleCases(vehicleId) {
+  selectedVehicleId = vehicleId;
+  const vehicle = getVehicle(vehicleId);
+  document.getElementById("casesHeading").textContent =
+    vehicle ? `Cases — ${vehicle.model}` : "Cases";
+  document.getElementById("allCasesButton").hidden = !vehicleId;
+  document.getElementById("caseSearch").value = "";
+  showView("cases");
+  renderCases();
+}
+
+function openCase(id) {
+  activeCaseId = id;
+  renderDetail();
+  showView("detail");
+}
+
+function deleteCase(id) {
+  const item = store.cases.find(entry => entry.id === id);
+  if (!item) return;
+  const vehicle = getVehicle(item.vehicleId);
+  if (!window.confirm(`Delete case #${item.number} for ${vehicle?.model || "this vehicle"}? This cannot be undone.`)) return;
+
+  store.cases = store.cases.filter(entry => entry.id !== id);
+  activeCaseId = null;
+  saveStore();
+  renderCases();
+  renderVehicles();
+  showView("cases");
+  showToast(`Case #${item.number} deleted`);
+}
+
+function deleteVehicle(id) {
+  const vehicle = getVehicle(id);
+  if (!vehicle) return;
+  const linkedCases = store.cases.filter(item => item.vehicleId === id);
+  const caseDescription = linkedCases.length
+    ? ` and its ${linkedCases.length} linked ${linkedCases.length === 1 ? "case" : "cases"}`
+    : "";
+  if (!window.confirm(`Delete vehicle ${vehicle.model}${caseDescription}? This cannot be undone.`)) return;
+
+  store.vehicles = store.vehicles.filter(item => item.id !== id);
+  store.cases = store.cases.filter(item => item.vehicleId !== id);
+  if (selectedVehicleId === id) {
+    selectedVehicleId = null;
+    document.getElementById("casesHeading").textContent = "Cases";
+    document.getElementById("allCasesButton").hidden = true;
+    document.getElementById("caseSearch").value = "";
+  }
+  activeCaseId = null;
+  saveStore();
+  renderVehicles();
+  renderCases();
+  showView("vehicles");
+  showToast(`Vehicle${linkedCases.length ? " and linked cases" : ""} deleted`);
+}
+
+function renderDetail() {
+  const item = getActiveCase();
+  if (!item) return;
+  const vehicle = getVehicle(item.vehicleId);
+  document.getElementById("caseNumber").textContent = `#${item.number}`;
+  document.getElementById("vehicleTitle").textContent = vehicle?.model || "Unknown vehicle";
+  document.getElementById("vehicleMeta").innerHTML =
+    `VIN <strong>${escapeHtml(vehicle?.identifier || "—")}</strong> · ${Number(item.mileage || 0).toLocaleString("en-US")} km · Opened ${formatDate(item.entryDate)}`;
+  document.getElementById("detailModel").textContent = vehicle?.model || "—";
+  document.getElementById("detailPlate").textContent = vehicle?.identifier || "—";
+  document.getElementById("detailVin").textContent = vehicle?.vin || "Not recorded";
+  document.getElementById("detailMileage").textContent = `${Number(item.mileage || 0).toLocaleString("en-US")} km`;
+  document.getElementById("detailEntryDate").textContent = formatDate(item.entryDate);
+  document.getElementById("complaintText").textContent = `“${item.complaint}”`;
+  renderFaultCodes(item);
+  document.getElementById("diagnosticNotes").value = item.notes || "";
+  document.getElementById("causeFound").value = item.cause || "";
+  document.getElementById("solution").value = item.solution || "";
+  const closed = item.status === "closed";
+  const badge = document.getElementById("statusBadge");
+  badge.className = `status-badge ${closed ? "closed" : ""}`;
+  badge.innerHTML = `<span></span>${closed ? "Closed · Delivered" : "In diagnosis"}`;
+  document.getElementById("closeButton").disabled = closed;
+  document.getElementById("closeButton").textContent = closed ? "Case closed" : "Close case";
+  renderTasks();
+  renderTimeline();
+}
+
+function renderTasks() {
+  const item = getActiveCase();
+  document.getElementById("taskList").innerHTML = item.tasks.map(task => `
+    <div class="task-row ${task.done ? "done" : ""}" data-id="${task.id}">
+      <button class="task-check" type="button" aria-label="${task.done ? "Mark incomplete" : "Mark complete"}">${task.done ? "✓" : ""}</button>
+      <div class="task-copy">
+        <span class="task-name">${escapeHtml(task.name)}</span>
+        <span class="task-result"><strong>Result:</strong> ${escapeHtml(task.result || "Not recorded")}</span>
+      </div>
+      <span class="task-time">${task.done ? formatDate(task.completedAt, true) : "Pending"}</span>
+      <button class="task-edit" type="button" aria-label="Edit task">Edit</button>
+      <button class="task-remove" type="button" aria-label="Remove task">×</button>
+    </div>`).join("");
+}
+
+function renderFaultCodes(item = getActiveCase()) {
+  const codes = normalizeFaultCodes(item?.faultCodes);
+  if (item) item.faultCodes = codes;
+  document.getElementById("faultCodeList").innerHTML = codes.map((code, index) => `
+    <span class="fault-code-chip">
+      <span>${escapeHtml(code)}</span>
+      <button class="fault-code-remove" type="button" data-index="${index}" aria-label="Remove fault code ${escapeHtml(code)}" title="Remove fault code">×</button>
+    </span>`).join("");
+}
+
+function addFaultCode(input) {
+  const code = input.value.trim();
+  const item = getActiveCase();
+  if (!item || !code) return;
+  item.faultCodes = normalizeFaultCodes(item.faultCodes);
+  if (item.faultCodes.some(existing => existing.toLowerCase() === code.toLowerCase())) {
+    input.value = "";
+    showToast("Fault code already added");
+    return;
+  }
+  item.faultCodes.push(code);
+  input.value = "";
+  saveStore();
+  renderFaultCodes(item);
+  input.focus();
+}
+
+function openTaskDialog(task = null) {
+  editingTaskId = task ? task.id : null;
+  document.getElementById("taskDialogTitle").textContent = task ? "Edit task" : "Add task";
+  document.getElementById("saveTaskButton").textContent = task ? "Save task" : "Add task";
+  document.getElementById("taskNameInput").value = task?.name || "";
+  document.getElementById("taskResultInput").value = task?.result || "";
+  document.getElementById("taskDialog").showModal();
+}
+
+function renderTimeline() {
+  const item = getActiveCase();
+  const entries = [{ title: "Case opened", date: formatDate(item.entryDate) }, { title: "Diagnosis started", date: "Current stage" }];
+  if (item.status === "closed") entries.push({ title: "Vehicle delivered", date: formatDate(item.deliveryDate) });
+  document.getElementById("timeline").innerHTML = entries.map((entry, index) => `
+    <div class="timeline-item ${index === entries.length - 1 ? "current" : ""}">
+      <span class="timeline-dot"></span><strong>${escapeHtml(entry.title)}</strong><span>${escapeHtml(entry.date)}</span>
+    </div>`).join("");
+}
+
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => toast.classList.remove("show"), 2200);
+}
+
+function populateVehicleSelect() {
+  document.getElementById("newCaseVehicle").innerHTML = store.vehicles.map(vehicle =>
+    `<option value="${vehicle.id}">${escapeHtml(vehicle.model)} — ${escapeHtml(vehicle.identifier)}</option>`
+  ).join("");
+}
+
+function excelColumn(index) {
+  let name = "";
+  while (index > 0) {
+    const remainder = (index - 1) % 26;
+    name = String.fromCharCode(65 + remainder) + name;
+    index = Math.floor((index - 1) / 26);
+  }
+  return name;
+}
+
+function worksheetXml(rows) {
+  const cells = rows.map((row, rowIndex) => `
+    <row r="${rowIndex + 1}">${row.map((value, columnIndex) => {
+      const reference = `${excelColumn(columnIndex + 1)}${rowIndex + 1}`;
+      if (typeof value === "number" && Number.isFinite(value)) {
+        return `<c r="${reference}" t="n"><v>${value}</v></c>`;
+      }
+      if (typeof value === "boolean") {
+        return `<c r="${reference}" t="b"><v>${value ? 1 : 0}</v></c>`;
+      }
+      const text = String(value ?? "")
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+      return `<c r="${reference}" t="inlineStr"><is><t xml:space="preserve">${text}</t></is></c>`;
+    }).join("")}</row>`).join("");
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+    <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+      <sheetData>${cells}</sheetData>
+    </worksheet>`;
+}
+
+function crc32(bytes) {
+  let crc = 0xFFFFFFFF;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit++) {
+      crc = (crc >>> 1) ^ ((crc & 1) ? 0xEDB88320 : 0);
+    }
+  }
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+function createXlsxBlob(entries) {
+  const encoder = new TextEncoder();
+  const localParts = [];
+  const centralParts = [];
+  let localOffset = 0;
+
+  entries.forEach(entry => {
+    const name = encoder.encode(entry.name);
+    const data = encoder.encode(entry.contents);
+    const checksum = crc32(data);
+    const localHeader = new Uint8Array(30);
+    const localView = new DataView(localHeader.buffer);
+    localView.setUint32(0, 0x04034B50, true);
+    localView.setUint16(4, 20, true);
+    localView.setUint16(12, 0x21, true);
+    localView.setUint32(14, checksum, true);
+    localView.setUint32(18, data.length, true);
+    localView.setUint32(22, data.length, true);
+    localView.setUint16(26, name.length, true);
+    localParts.push(localHeader, name, data);
+
+    const centralHeader = new Uint8Array(46);
+    const centralView = new DataView(centralHeader.buffer);
+    centralView.setUint32(0, 0x02014B50, true);
+    centralView.setUint16(4, 20, true);
+    centralView.setUint16(6, 20, true);
+    centralView.setUint16(14, 0x21, true);
+    centralView.setUint32(16, checksum, true);
+    centralView.setUint32(20, data.length, true);
+    centralView.setUint32(24, data.length, true);
+    centralView.setUint16(28, name.length, true);
+    centralView.setUint32(42, localOffset, true);
+    centralParts.push(centralHeader, name);
+    localOffset += localHeader.length + name.length + data.length;
+  });
+
+  const centralSize = centralParts.reduce((size, part) => size + part.length, 0);
+  const endRecord = new Uint8Array(22);
+  const endView = new DataView(endRecord.buffer);
+  endView.setUint32(0, 0x06054B50, true);
+  endView.setUint16(8, entries.length, true);
+  endView.setUint16(10, entries.length, true);
+  endView.setUint32(12, centralSize, true);
+  endView.setUint32(16, localOffset, true);
+  return new Blob([...localParts, ...centralParts, endRecord], {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+  });
+}
+
+function createBackupWorkbook() {
+  const sheets = [
+    {
+      name: "Vehicles",
+      rows: [
+        ["Vehicle ID", "Model", "Plate / Identifier", "VIN", "Open Cases", "Total Cases"],
+        ...store.vehicles.map(vehicle => {
+          const cases = store.cases.filter(item => item.vehicleId === vehicle.id);
+          return [
+            vehicle.id, vehicle.model, vehicle.identifier, vehicle.vin || "",
+            cases.filter(item => item.status === "open").length, cases.length
+          ];
+        })
+      ]
+    },
+    {
+      name: "Cases",
+      rows: [
+        ["Case ID", "Case Number", "Vehicle ID", "Vehicle Model", "Plate / Identifier", "VIN",
+          "Mileage (km)", "Entry Date", "Complaint", "Fault Codes", "Status", "Delivery Date",
+          "Diagnostic Notes", "Cause Found", "Solution"],
+        ...store.cases.map(item => {
+          const vehicle = getVehicle(item.vehicleId);
+          return [
+            item.id, Number(item.number), item.vehicleId, vehicle?.model || "Unknown vehicle",
+            vehicle?.identifier || "", vehicle?.vin || "", Number(item.mileage || 0),
+            item.entryDate || "", item.complaint || "", normalizeFaultCodes(item.faultCodes).join(", "), item.status || "open",
+            item.deliveryDate || "", item.notes || "", item.cause || "", item.solution || ""
+          ];
+        })
+      ]
+    },
+    {
+      name: "Tasks",
+      rows: [
+        ["Case ID", "Case Number", "Vehicle Model", "Task ID", "Task", "Diagnosis Result", "Status", "Completed At"],
+        ...store.cases.flatMap(item => item.tasks.map(task => [
+          item.id, Number(item.number), getVehicle(item.vehicleId)?.model || "Unknown vehicle",
+          task.id, task.name, task.result || "", task.done ? "Completed" : "Pending", task.completedAt || ""
+        ]))
+      ]
+    }
+  ];
+
+  const workbookRelations = sheets.map((sheet, index) =>
+    `<sheet name="${sheet.name}" sheetId="${index + 1}" r:id="rId${index + 1}"/>`).join("");
+  const relationshipEntries = sheets.map((sheet, index) =>
+    `<Relationship Id="rId${index + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${index + 1}.xml"/>`).join("");
+  const contentTypes = sheets.map((sheet, index) =>
+    `<Override PartName="/xl/worksheets/sheet${index + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("");
+  const entries = [
+    {
+      name: "[Content_Types].xml",
+      contents: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+        <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+          <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+          <Default Extension="xml" ContentType="application/xml"/>
+          <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+          ${contentTypes}
+        </Types>`
+    },
+    {
+      name: "_rels/.rels",
+      contents: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+        <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+          <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+        </Relationships>`
+    },
+    {
+      name: "xl/workbook.xml",
+      contents: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+        <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+          xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+          <sheets>${workbookRelations}</sheets>
+        </workbook>`
+    },
+    {
+      name: "xl/_rels/workbook.xml.rels",
+      contents: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+        <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+          ${relationshipEntries}
+        </Relationships>`
+    },
+    ...sheets.map((sheet, index) => ({
+      name: `xl/worksheets/sheet${index + 1}.xml`,
+      contents: worksheetXml(sheet.rows)
+    }))
+  ];
+  return createXlsxBlob(entries);
+}
+
+const XLSX_MAIN_NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+const XLSX_REL_NS = "http://schemas.openxmlformats.org/package/2006/relationships";
+const XLSX_OFFICE_REL_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+const MAX_XLSX_IMPORT_BYTES = 25 * 1024 * 1024;
+const MAX_XLSX_XML_BYTES = 50 * 1024 * 1024;
+
+function isWorkbookXmlPath(path) {
+  return path === "xl/workbook.xml" ||
+    path === "xl/_rels/workbook.xml.rels" ||
+    path === "xl/sharedStrings.xml" ||
+    /^xl\/worksheets\/sheet[^/]+\.xml$/i.test(path);
+}
+
+async function readWorkbookXmlFiles(file) {
+  if (file.size > MAX_XLSX_IMPORT_BYTES) throw new Error("The Excel file is larger than 25 MB.");
+  const buffer = await file.arrayBuffer();
+  const view = new DataView(buffer);
+  const firstPossibleEnd = Math.max(0, buffer.byteLength - 22 - 65535);
+  let endOffset = -1;
+  for (let offset = buffer.byteLength - 22; offset >= firstPossibleEnd; offset--) {
+    if (view.getUint32(offset, true) === 0x06054B50 &&
+        offset + 22 + view.getUint16(offset + 20, true) <= buffer.byteLength) {
+      endOffset = offset;
+      break;
+    }
+  }
+  if (endOffset < 0) throw new Error("This is not a valid .xlsx workbook.");
+  if (view.getUint16(endOffset + 4, true) !== 0 ||
+      view.getUint16(endOffset + 6, true) !== 0 ||
+      view.getUint16(endOffset + 8, true) !== view.getUint16(endOffset + 10, true)) {
+    throw new Error("Multi-part Excel files are not supported.");
+  }
+
+  const entryCount = view.getUint16(endOffset + 10, true);
+  const directorySize = view.getUint32(endOffset + 12, true);
+  const directoryOffset = view.getUint32(endOffset + 16, true);
+  if (entryCount === 0xFFFF || directorySize === 0xFFFFFFFF ||
+      directoryOffset === 0xFFFFFFFF || directoryOffset + directorySize > endOffset) {
+    throw new Error("This Excel workbook uses an unsupported ZIP format.");
+  }
+
+  const decoder = new TextDecoder("utf-8");
+  const files = new Map();
+  let totalXmlBytes = 0;
+  let offset = directoryOffset;
+  for (let index = 0; index < entryCount; index++) {
+    if (offset + 46 > buffer.byteLength || view.getUint32(offset, true) !== 0x02014B50) {
+      throw new Error("The Excel workbook has a damaged file directory.");
+    }
+    const flags = view.getUint16(offset + 8, true);
+    const compression = view.getUint16(offset + 10, true);
+    const checksum = view.getUint32(offset + 16, true);
+    const compressedSize = view.getUint32(offset + 20, true);
+    const uncompressedSize = view.getUint32(offset + 24, true);
+    const nameLength = view.getUint16(offset + 28, true);
+    const extraLength = view.getUint16(offset + 30, true);
+    const commentLength = view.getUint16(offset + 32, true);
+    const localOffset = view.getUint32(offset + 42, true);
+    const entryEnd = offset + 46 + nameLength + extraLength + commentLength;
+    if (entryEnd > buffer.byteLength || compressedSize === 0xFFFFFFFF ||
+        uncompressedSize === 0xFFFFFFFF || localOffset === 0xFFFFFFFF) {
+      throw new Error("This Excel workbook uses an unsupported ZIP format.");
+    }
+
+    const path = decoder.decode(new Uint8Array(buffer, offset + 46, nameLength));
+    offset = entryEnd;
+    if (!isWorkbookXmlPath(path)) continue;
+    if (flags & 1) throw new Error("Password-protected Excel files are not supported.");
+    if (uncompressedSize > MAX_XLSX_XML_BYTES ||
+        totalXmlBytes + uncompressedSize > MAX_XLSX_XML_BYTES) {
+      throw new Error("The Excel workbook contains too much data to import.");
+    }
+    if (localOffset + 30 > buffer.byteLength || view.getUint32(localOffset, true) !== 0x04034B50) {
+      throw new Error("The Excel workbook contains a damaged file entry.");
+    }
+    const localNameLength = view.getUint16(localOffset + 26, true);
+    const localExtraLength = view.getUint16(localOffset + 28, true);
+    const dataOffset = localOffset + 30 + localNameLength + localExtraLength;
+    if (dataOffset + compressedSize > buffer.byteLength) {
+      throw new Error("The Excel workbook contains a truncated file entry.");
+    }
+
+    const compressed = new Uint8Array(buffer, dataOffset, compressedSize);
+    let contents;
+    if (compression === 0) {
+      contents = compressed;
+    } else if (compression === 8) {
+      if (typeof DecompressionStream === "undefined") {
+        throw new Error("Use a current version of Chrome or Edge to import this compressed Excel file.");
+      }
+      try {
+        const stream = new Blob([compressed]).stream()
+          .pipeThrough(new DecompressionStream("deflate-raw"));
+        contents = new Uint8Array(await new Response(stream).arrayBuffer());
+      } catch (error) {
+        throw new Error(`Could not decompress an Excel workbook file: ${error.message}`);
+      }
+    } else {
+      throw new Error("This Excel workbook uses an unsupported compression method.");
+    }
+    if (contents.length !== uncompressedSize || crc32(contents) !== checksum) {
+      throw new Error("An Excel workbook file failed its integrity check.");
+    }
+    totalXmlBytes += contents.length;
+    files.set(path, decoder.decode(contents));
+  }
+  return files;
+}
+
+function parseWorkbookXml(xml, description) {
+  const document = new DOMParser().parseFromString(xml, "application/xml");
+  if (document.getElementsByTagName("parsererror").length) {
+    throw new Error(`The Excel workbook has invalid ${description} XML.`);
+  }
+  return document;
+}
+
+function workbookPath(target) {
+  const segments = (target.startsWith("/") ? target.slice(1) : `xl/${target}`).split("/");
+  const normalized = [];
+  for (const segment of segments) {
+    if (!segment || segment === ".") continue;
+    if (segment === "..") normalized.pop();
+    else normalized.push(segment);
+  }
+  return normalized.join("/");
+}
+
+function workbookSheets(files) {
+  const workbookXml = files.get("xl/workbook.xml");
+  const relationshipsXml = files.get("xl/_rels/workbook.xml.rels");
+  if (!workbookXml || !relationshipsXml) throw new Error("This file is not a Garage Workshop Excel backup.");
+  const workbook = parseWorkbookXml(workbookXml, "workbook");
+  const relationships = parseWorkbookXml(relationshipsXml, "relationship");
+  const targets = new Map(
+    Array.from(relationships.getElementsByTagNameNS(XLSX_REL_NS, "Relationship"), relationship => [
+      relationship.getAttribute("Id"),
+      relationship.getAttribute("Target")
+    ])
+  );
+  const sheets = new Map();
+  for (const sheet of workbook.getElementsByTagNameNS(XLSX_MAIN_NS, "sheet")) {
+    const id = sheet.getAttributeNS(XLSX_OFFICE_REL_NS, "id");
+    const target = targets.get(id);
+    if (!id || !target) continue;
+    if (Array.from(relationships.getElementsByTagNameNS(XLSX_REL_NS, "Relationship"))
+      .some(relationship => relationship.getAttribute("Id") === id &&
+        relationship.getAttribute("TargetMode") === "External")) {
+      throw new Error("External worksheet links are not supported.");
+    }
+    const path = workbookPath(target);
+    if (!isWorkbookXmlPath(path)) continue;
+    sheets.set(sheet.getAttribute("name").trim().toLowerCase(), files.get(path));
+  }
+  for (const name of ["vehicles", "cases", "tasks"]) {
+    if (!sheets.get(name)) throw new Error(`The Excel backup is missing its ${name} sheet.`);
+  }
+  return sheets;
+}
+
+function parseSharedStrings(xml) {
+  if (!xml) return [];
+  const document = parseWorkbookXml(xml, "shared strings");
+  return Array.from(document.getElementsByTagNameNS(XLSX_MAIN_NS, "si"), item =>
+    Array.from(item.getElementsByTagNameNS(XLSX_MAIN_NS, "t"), text => text.textContent || "").join("")
+  );
+}
+
+function excelColumnIndex(reference) {
+  const letters = reference.match(/^[A-Z]+/i)?.[0].toUpperCase();
+  if (!letters) throw new Error("The Excel worksheet contains a cell without a column reference.");
+  return [...letters].reduce((index, letter) => index * 26 + letter.charCodeAt(0) - 64, 0) - 1;
+}
+
+function parseWorksheetRows(xml, sharedStrings) {
+  const document = parseWorkbookXml(xml, "worksheet");
+  const sheetData = document.getElementsByTagNameNS(XLSX_MAIN_NS, "sheetData")[0];
+  if (!sheetData) throw new Error("An Excel worksheet is missing its sheet data.");
+  return Array.from(sheetData.getElementsByTagNameNS(XLSX_MAIN_NS, "row"), rowElement => {
+    const values = [];
+    for (const cell of Array.from(rowElement.children).filter(element => element.localName === "c")) {
+      const index = excelColumnIndex(cell.getAttribute("r"));
+      const type = cell.getAttribute("t");
+      let value = "";
+      if (type === "inlineStr") {
+        value = Array.from(cell.getElementsByTagNameNS(XLSX_MAIN_NS, "t"), text => text.textContent || "").join("");
+      } else {
+        const valueElement = cell.getElementsByTagNameNS(XLSX_MAIN_NS, "v")[0];
+        value = valueElement?.textContent || "";
+        if (type === "s") {
+          const sharedIndex = Number(value);
+          if (!Number.isInteger(sharedIndex) || sharedIndex < 0 || sharedIndex >= sharedStrings.length) {
+            throw new Error("The Excel workbook contains an invalid shared string reference.");
+          }
+          value = sharedStrings[sharedIndex];
+        } else if (type === "b") {
+          value = value === "1" ? "TRUE" : "FALSE";
+        }
+      }
+      values[index] = value;
+    }
+    return Array.from({ length: values.length }, (_, index) => values[index] ?? "");
+  });
+}
+
+function excelTable(rows, sheetName) {
+  if (!rows.length) throw new Error(`The ${sheetName} sheet is empty.`);
+  const headers = rows[0].map(value => String(value ?? "").trim().toLowerCase());
+  const records = rows.slice(1).filter(row => row.some(value => String(value ?? "").trim()));
+  return { headers, records };
+}
+
+function excelTableColumn(table, label, optional = false) {
+  const index = table.headers.indexOf(label.toLowerCase());
+  if (index < 0 && !optional) throw new Error(`The Excel backup is missing the "${label}" column.`);
+  return index;
+}
+
+function excelCell(row, index) {
+  return index < 0 ? "" : String(row[index] ?? "");
+}
+
+function requiredExcelText(row, index, label) {
+  const value = excelCell(row, index).trim();
+  if (!value) throw new Error(`An Excel row is missing ${label}.`);
+  return value;
+}
+
+function excelNumber(row, index, label, defaultValue) {
+  const text = excelCell(row, index).trim().replace(/,/g, "");
+  if (!text && defaultValue !== undefined) return defaultValue;
+  const value = Number(text);
+  if (!Number.isFinite(value)) throw new Error(`An Excel row has an invalid ${label}.`);
+  return value;
+}
+
+function excelDate(row, index, label, includeTime = false) {
+  const value = excelCell(row, index).trim();
+  if (!value) return "";
+  if (/^\d{4}-\d{2}-\d{2}(?:$|T|\s)/.test(value)) return value;
+  const serial = Number(value);
+  if (!Number.isFinite(serial) || serial < 1 || serial >= 2958466) {
+    throw new Error(`An Excel row has an invalid ${label}.`);
+  }
+  const date = new Date(Date.UTC(1899, 11, 30) + serial * 86400000);
+  if (Number.isNaN(date.getTime())) throw new Error(`An Excel row has an invalid ${label}.`);
+  return date.toISOString().slice(0, includeTime ? 16 : 10);
+}
+
+async function parseExcelBackup(file) {
+  const files = await readWorkbookXmlFiles(file);
+  const sheets = workbookSheets(files);
+  const sharedStrings = parseSharedStrings(files.get("xl/sharedStrings.xml"));
+  const vehiclesTable = excelTable(parseWorksheetRows(sheets.get("vehicles"), sharedStrings), "Vehicles");
+  const casesTable = excelTable(parseWorksheetRows(sheets.get("cases"), sharedStrings), "Cases");
+  const tasksTable = excelTable(parseWorksheetRows(sheets.get("tasks"), sharedStrings), "Tasks");
+
+  const vehicleColumns = {
+    id: excelTableColumn(vehiclesTable, "Vehicle ID"),
+    model: excelTableColumn(vehiclesTable, "Model"),
+    identifier: excelTableColumn(vehiclesTable, "Plate / Identifier"),
+    vin: excelTableColumn(vehiclesTable, "VIN")
+  };
+  const caseColumns = {
+    id: excelTableColumn(casesTable, "Case ID"),
+    number: excelTableColumn(casesTable, "Case Number"),
+    vehicleId: excelTableColumn(casesTable, "Vehicle ID"),
+    mileage: excelTableColumn(casesTable, "Mileage (km)"),
+    entryDate: excelTableColumn(casesTable, "Entry Date"),
+    complaint: excelTableColumn(casesTable, "Complaint"),
+    faultCodes: excelTableColumn(casesTable, "Fault Codes", true),
+    status: excelTableColumn(casesTable, "Status"),
+    deliveryDate: excelTableColumn(casesTable, "Delivery Date"),
+    notes: excelTableColumn(casesTable, "Diagnostic Notes"),
+    cause: excelTableColumn(casesTable, "Cause Found"),
+    solution: excelTableColumn(casesTable, "Solution")
+  };
+  const taskColumns = {
+    caseId: excelTableColumn(tasksTable, "Case ID", true),
+    caseNumber: excelTableColumn(tasksTable, "Case Number", true),
+    id: excelTableColumn(tasksTable, "Task ID"),
+    name: excelTableColumn(tasksTable, "Task"),
+    result: excelTableColumn(tasksTable, "Diagnosis Result", true),
+    status: excelTableColumn(tasksTable, "Status"),
+    completedAt: excelTableColumn(tasksTable, "Completed At")
+  };
+  if (taskColumns.caseId < 0 && taskColumns.caseNumber < 0) {
+    throw new Error('The Tasks sheet needs a "Case ID" or "Case Number" column.');
+  }
+
+  const vehicles = vehiclesTable.records.map(row => ({
+    id: requiredExcelText(row, vehicleColumns.id, "a vehicle ID"),
+    model: requiredExcelText(row, vehicleColumns.model, "a vehicle model"),
+    identifier: requiredExcelText(row, vehicleColumns.identifier, "a vehicle identifier"),
+    vin: excelCell(row, vehicleColumns.vin).trim()
+  }));
+  const vehicleIds = new Set();
+  const vehicleIdentifiers = new Set();
+  for (const vehicle of vehicles) {
+    const normalizedIdentifier = vehicle.identifier.replace(/[\s-]+/g, "").toUpperCase();
+    if (vehicleIds.has(vehicle.id)) throw new Error("The Excel backup contains duplicate vehicle IDs.");
+    if (vehicleIdentifiers.has(normalizedIdentifier)) {
+      throw new Error("The Excel backup contains duplicate vehicle identifiers.");
+    }
+    vehicleIds.add(vehicle.id);
+    vehicleIdentifiers.add(normalizedIdentifier);
+  }
+
+  const cases = casesTable.records.map(row => {
+    const number = excelNumber(row, caseColumns.number, "case number");
+    const status = requiredExcelText(row, caseColumns.status, "a case status").toLowerCase();
+    if (!Number.isInteger(number) || number < 1) throw new Error("The Excel backup contains an invalid case number.");
+    if (status !== "open" && status !== "closed") throw new Error(`Unsupported case status: ${status}.`);
+    const faultCodeText = excelCell(row, caseColumns.faultCodes);
+    return {
+      id: requiredExcelText(row, caseColumns.id, "a case ID"),
+      number,
+      vehicleId: requiredExcelText(row, caseColumns.vehicleId, "a case vehicle ID"),
+      mileage: excelNumber(row, caseColumns.mileage, "mileage", 0),
+      entryDate: excelDate(row, caseColumns.entryDate, "entry date"),
+      complaint: excelCell(row, caseColumns.complaint),
+      status,
+      deliveryDate: excelDate(row, caseColumns.deliveryDate, "delivery date"),
+      faultCodes: faultCodeText.split(/[,\r\n;]+/).map(code => code.trim()).filter(Boolean),
+      notes: excelCell(row, caseColumns.notes),
+      cause: excelCell(row, caseColumns.cause),
+      solution: excelCell(row, caseColumns.solution),
+      tasks: []
+    };
+  });
+  const caseIds = new Set();
+  const caseNumbers = new Set();
+  const casesById = new Map();
+  const casesByNumber = new Map();
+  for (const item of cases) {
+    const numberKey = String(item.number);
+    if (caseIds.has(item.id) || caseNumbers.has(numberKey)) {
+      throw new Error("The Excel backup contains duplicate case IDs or numbers.");
+    }
+    if (!vehicleIds.has(item.vehicleId)) {
+      throw new Error(`Case ${item.number} refers to a vehicle that is not in the Vehicles sheet.`);
+    }
+    caseIds.add(item.id);
+    caseNumbers.add(numberKey);
+    casesById.set(item.id, item);
+    casesByNumber.set(numberKey, item);
+  }
+
+  for (const row of tasksTable.records) {
+    let item;
+    const caseId = taskColumns.caseId < 0 ? "" : excelCell(row, taskColumns.caseId).trim();
+    if (caseId) {
+      item = casesById.get(caseId);
+    } else if (taskColumns.caseNumber >= 0) {
+      const caseNumber = excelNumber(row, taskColumns.caseNumber, "task case number");
+      item = casesByNumber.get(String(caseNumber));
+    }
+    if (!item) throw new Error("A task row refers to a case that is not in the Cases sheet.");
+    const status = requiredExcelText(row, taskColumns.status, "a task status").trim().toLowerCase();
+    if (status !== "completed" && status !== "pending") {
+      throw new Error(`Unsupported diagnosis task status: ${status}.`);
+    }
+    item.tasks.push({
+      id: excelTaskId(requiredExcelText(row, taskColumns.id, "a task ID")),
+      name: requiredExcelText(row, taskColumns.name, "a diagnosis task"),
+      result: excelCell(row, taskColumns.result),
+      done: status === "completed",
+      completedAt: excelDate(row, taskColumns.completedAt, "task completion date", true)
+    });
+  }
+  for (const item of cases) {
+    const taskIds = new Set();
+    for (const task of item.tasks) {
+      const id = String(task.id);
+      if (taskIds.has(id)) throw new Error(`Case ${item.number} contains duplicate diagnosis task IDs.`);
+      taskIds.add(id);
+    }
+  }
+  return { vehicles, cases };
+}
+
+function excelTaskId(value) {
+  const number = Number(value);
+  return value.trim() && Number.isSafeInteger(number) && String(number) === value.trim() ? number : value.trim();
+}
+
+function applyImportedStore(imported) {
+  store = {
+    vehicles: imported.vehicles,
+    cases: imported.cases.map(item => ({
+      ...item,
+      faultCodes: normalizeFaultCodes(item.faultCodes),
+      tasks: (item.tasks || []).map(task => ({ ...task, result: task.result || "" }))
+    }))
+  };
+  if (selectedVehicleId && !getVehicle(selectedVehicleId)) selectedVehicleId = null;
+  document.getElementById("allCasesButton").hidden = !selectedVehicleId;
+  if (activeCaseId && !getActiveCase()) {
+    activeCaseId = null;
+    showView("cases");
+  }
+  const vehicle = selectedVehicleId ? getVehicle(selectedVehicleId) : null;
+  document.getElementById("casesHeading").textContent = vehicle ? `Cases — ${vehicle.model}` : "Cases";
+  saveStore();
+  renderCases();
+  renderVehicles();
+  if (activeCaseId) renderDetail();
+}
+
+function importSuccessMessage(source) {
+  if (supabaseReady) return `${source} imported; syncing to the shared garage`;
+  if (lanSyncEnabled) return `${source} imported; syncing to the LAN server`;
+  if (sharedReady) return `${source} imported; syncing to the shared sheet`;
+  return `${source} imported into this browser`;
+}
+
+document.getElementById("caseSearch").addEventListener("input", renderCases);
+document.getElementById("excelImportButton").addEventListener("click", () =>
+  document.getElementById("excelImportFile").click());
+document.getElementById("excelImportFile").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  try {
+    const imported = await parseExcelBackup(file);
+    const confirmation = supabaseReady
+      ? "Importing this Excel backup replaces all shared garage data for every user. Continue?"
+      : "Importing this Excel backup replaces the data currently open in this app. Continue?";
+    if (!window.confirm(confirmation)) return;
+    applyImportedStore(imported);
+    showToast(importSuccessMessage("Excel data"));
+  } catch (error) {
+    showToast(`Could not import Excel: ${error.message}`);
+  }
+});
+document.getElementById("excelBackupButton").addEventListener("click", () => {
+  const url = URL.createObjectURL(createBackupWorkbook());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `garage-workshop-backup-${new Date().toISOString().slice(0, 10)}.xlsx`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast("Excel backup downloaded");
+});
+document.getElementById("dataTransferButton").addEventListener("click", () => {
+  updateMigrationBackupButton();
+  document.getElementById("dataTransferDialog").showModal();
+});
+document.getElementById("exportJsonButton").addEventListener("click", () => {
+  downloadJsonBackup(store, `garage-workshop-data-${new Date().toISOString().slice(0, 10)}.json`);
+  showToast("JSON data backup downloaded");
+});
+document.getElementById("exportMigrationBackupButton").addEventListener("click", () => {
+  const backup = localStorage.getItem(SUPABASE_LOCAL_BACKUP_KEY);
+  if (!backup) {
+    updateMigrationBackupButton();
+    return;
+  }
+  try {
+    downloadJsonBackup(JSON.parse(backup),
+      `garage-workshop-pre-supabase-${new Date().toISOString().slice(0, 10)}.json`);
+    showToast("Previous local backup downloaded");
+  } catch (error) {
+    showToast(`Could not export previous local backup: ${error.message}`);
+  }
+});
+document.getElementById("importJsonButton").addEventListener("click", () =>
+  document.getElementById("jsonImportFile").click());
+document.getElementById("jsonImportFile").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  try {
+    const imported = JSON.parse(await file.text());
+    const validVehicles = imported && Array.isArray(imported.vehicles) &&
+      imported.vehicles.every(vehicle => vehicle && vehicle.id && vehicle.model && vehicle.identifier);
+    const validCases = imported && Array.isArray(imported.cases) &&
+      imported.cases.every(item => item && item.id && item.vehicleId && Array.isArray(item.tasks || []));
+    if (!validVehicles || !validCases) throw new Error("The file is not a valid Garage Workshop data backup.");
+    const confirmation = supabaseReady
+      ? "Importing this file replaces all shared garage data for every user. Continue?"
+      : "Importing this file replaces the data currently open in this app. Continue?";
+    if (!window.confirm(confirmation)) return;
+
+    applyImportedStore(imported);
+    document.getElementById("dataTransferDialog").close();
+    showToast(importSuccessMessage("Data"));
+  } catch (error) {
+    showToast(`Could not import JSON: ${error.message}`);
+  }
+});
+document.getElementById("allCasesButton").addEventListener("click", () => {
+  selectedVehicleId = null;
+  document.getElementById("casesHeading").textContent = "Cases";
+  document.getElementById("allCasesButton").hidden = true;
+  document.getElementById("caseSearch").value = "";
+  renderCases();
+});
+document.getElementById("casesTable").addEventListener("click", event => {
+  const deleteButton = event.target.closest(".delete-case-button");
+  if (deleteButton) {
+    deleteCase(deleteButton.dataset.id);
+    return;
+  }
+  const row = event.target.closest(".case-row");
+  if (row) openCase(row.dataset.id);
+});
+document.getElementById("casesTable").addEventListener("keydown", event => {
+  if (event.key !== "Enter") return;
+  if (event.target.closest(".delete-case-button")) return;
+  const row = event.target.closest(".case-row");
+  if (row) openCase(row.dataset.id);
+});
+
+document.querySelectorAll(".nav-link").forEach(button => button.addEventListener("click", () => {
+  showView(button.dataset.view);
+  if (button.dataset.view === "cases") {
+    if (selectedVehicleId) {
+      selectedVehicleId = null;
+      document.getElementById("casesHeading").textContent = "Cases";
+      document.getElementById("allCasesButton").hidden = true;
+      document.getElementById("caseSearch").value = "";
+    }
+    renderCases();
+  }
+  if (button.dataset.view === "vehicles") renderVehicles();
+}));
+document.getElementById("vehiclesList").addEventListener("click", event => {
+  const deleteButton = event.target.closest(".delete-vehicle-button");
+  if (deleteButton) {
+    deleteVehicle(deleteButton.dataset.id);
+    return;
+  }
+  const row = event.target.closest(".vehicle-row");
+  if (row) openVehicleCases(row.dataset.id);
+});
+document.getElementById("vehiclesList").addEventListener("keydown", event => {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  if (event.target.closest(".delete-vehicle-button")) return;
+  const row = event.target.closest(".vehicle-row");
+  if (row) openVehicleCases(row.dataset.id);
+});
+document.getElementById("backToCases").addEventListener("click", () => showView("cases"));
+document.querySelector(".brand").addEventListener("click", event => { event.preventDefault(); showView("cases"); });
+
+document.getElementById("newVehicleButton").addEventListener("click", () => {
+  document.getElementById("vehicleModelInput").value = "";
+  document.getElementById("vehicleIdentifierInput").value = "";
+  document.getElementById("vehicleReuseMessage").hidden = true;
+  document.getElementById("vehicleDialog").showModal();
+});
+document.getElementById("vehiclesNewVehicleButton").addEventListener("click", () =>
+  document.getElementById("newVehicleButton").click());
+
+document.getElementById("vehicleForm").addEventListener("submit", event => {
+  if (event.submitter?.value === "cancel") return;
+  event.preventDefault();
+  const model = document.getElementById("vehicleModelInput").value.trim();
+  const identifier = document.getElementById("vehicleIdentifierInput").value.trim();
+  const existing = store.vehicles.find(vehicle => normalize(vehicle.identifier) === normalize(identifier));
+  if (existing) {
+    showToast("Vehicle already exists; reusing it");
+  } else {
+    store.vehicles.push({ id: `v-${Date.now()}`, model, identifier, vin: "" });
+    showToast("Vehicle added");
+  }
+  saveStore();
+  renderVehicles();
+  renderCases();
+  document.getElementById("vehicleDialog").close();
+});
+
+function openNewCaseDialog() {
+  populateVehicleSelect();
+  document.getElementById("newCaseMileage").value = "";
+  document.getElementById("newCaseComplaint").value = "";
+  document.getElementById("newCaseDialog").showModal();
+}
+document.getElementById("newCaseButton").addEventListener("click", openNewCaseDialog);
+document.getElementById("newCaseForm").addEventListener("submit", event => {
+  if (event.submitter?.value === "cancel") return;
+  event.preventDefault();
+  if (!store.vehicles.length) return;
+  const nextNumber = Math.max(1047, ...store.cases.map(item => item.number)) + 1;
+  const item = {
+    id: `c-${nextNumber}`, number: nextNumber,
+    vehicleId: document.getElementById("newCaseVehicle").value,
+    mileage: Number(document.getElementById("newCaseMileage").value),
+    entryDate: new Date().toISOString().slice(0, 10),
+    complaint: document.getElementById("newCaseComplaint").value.trim(), faultCodes: [],
+    status: "open", deliveryDate: "", notes: "", cause: "", solution: "", tasks: []
+  };
+  store.cases.push(item);
+  saveStore();
+  document.getElementById("newCaseDialog").close();
+  openCase(item.id);
+  showToast("Case opened");
+});
+
+function openEntryDialog() {
+  const item = getActiveCase();
+  if (!item) return;
+  const vehicle = getVehicle(item.vehicleId);
+  document.getElementById("modelInput").value = vehicle?.model || "";
+  document.getElementById("plateInput").value = vehicle?.identifier || "";
+  document.getElementById("vinInput").value = vehicle?.vin || "";
+  document.getElementById("mileageInput").value = item.mileage || "";
+  document.getElementById("entryDateInput").value = item.entryDate;
+  document.getElementById("complaintInput").value = item.complaint;
+  document.getElementById("entryDialog").showModal();
+}
+document.getElementById("editEntryButton").addEventListener("click", openEntryDialog);
+document.getElementById("editVehicleButton").addEventListener("click", openEntryDialog);
+document.getElementById("entryForm").addEventListener("submit", event => {
+  if (event.submitter?.value === "cancel") return;
+  event.preventDefault();
+  const item = getActiveCase();
+  const vehicle = getVehicle(item.vehicleId);
+  vehicle.model = document.getElementById("modelInput").value.trim();
+  vehicle.identifier = document.getElementById("plateInput").value.trim();
+  vehicle.vin = document.getElementById("vinInput").value.trim();
+  item.mileage = Number(document.getElementById("mileageInput").value);
+  item.entryDate = document.getElementById("entryDateInput").value;
+  item.complaint = document.getElementById("complaintInput").value.trim();
+  saveStore();
+  renderDetail();
+  renderCases();
+  renderVehicles();
+  document.getElementById("entryDialog").close();
+  showToast("Case details saved");
+});
+
+document.getElementById("taskList").addEventListener("click", event => {
+  const row = event.target.closest(".task-row");
+  if (!row) return;
+  const item = getActiveCase();
+  const task = item.tasks.find(task => String(task.id) === row.dataset.id);
+  if (event.target.closest(".task-edit")) {
+    if (task) openTaskDialog(task);
+    return;
+  }
+  if (event.target.closest(".task-remove")) {
+    if (!task || !window.confirm(`Delete task "${task.name}"? This cannot be undone.`)) return;
+    item.tasks = item.tasks.filter(task => String(task.id) !== row.dataset.id);
+  }
+  else if (task && event.target.closest(".task-check")) {
+    task.done = !task.done;
+    task.completedAt = task.done ? new Date().toISOString() : "";
+  }
+  saveStore(); renderTasks(); renderCases();
+});
+document.getElementById("faultCodeInput").addEventListener("keydown", event => {
+  if (event.key !== "Enter") return;
+  event.preventDefault();
+  addFaultCode(event.currentTarget);
+});
+document.getElementById("faultCodeList").addEventListener("click", event => {
+  const button = event.target.closest(".fault-code-remove");
+  if (!button) return;
+  const item = getActiveCase();
+  const index = Number(button.dataset.index);
+  if (!item || !Number.isInteger(index)) return;
+  item.faultCodes = normalizeFaultCodes(item.faultCodes);
+  if (index < 0 || index >= item.faultCodes.length) return;
+  item.faultCodes.splice(index, 1);
+  saveStore();
+  renderFaultCodes(item);
+  document.getElementById("faultCodeInput").focus();
+});
+document.getElementById("addTaskButton").addEventListener("click", () => openTaskDialog());
+document.getElementById("taskNameInput").addEventListener("keydown", event => {
+  if (event.key !== "Enter" || event.isComposing) return;
+  event.preventDefault();
+  document.getElementById("taskForm").requestSubmit(document.getElementById("saveTaskButton"));
+});
+document.getElementById("taskForm").addEventListener("submit", event => {
+  if (event.submitter?.value === "cancel") return;
+  event.preventDefault();
+  const name = document.getElementById("taskNameInput").value.trim();
+  if (!name) return;
+  const item = getActiveCase();
+  const result = document.getElementById("taskResultInput").value.trim();
+  const isEditing = editingTaskId !== null;
+  if (isEditing) {
+    const task = item.tasks.find(task => String(task.id) === String(editingTaskId));
+    if (!task) {
+      showToast("Task no longer exists");
+      return;
+    }
+    task.name = name;
+    task.result = result;
+  } else {
+    item.tasks.push({ id: Date.now(), name, result, done: false, completedAt: "" });
+  }
+  saveStore(); renderTasks(); renderCases();
+  document.getElementById("taskDialog").close();
+  editingTaskId = null;
+  showToast(isEditing ? "Task updated" : "Task added");
+});
+
+["diagnosticNotes", "causeFound", "solution"].forEach(id => {
+  document.getElementById(id).addEventListener("change", event => {
+    const item = getActiveCase();
+    if (id === "diagnosticNotes") item.notes = event.target.value;
+    if (id === "causeFound") item.cause = event.target.value;
+    if (id === "solution") item.solution = event.target.value;
+    saveStore();
+  });
+});
+
+document.getElementById("closeButton").addEventListener("click", () => {
+  const item = getActiveCase();
+  if (!item || item.status === "closed") return;
+  document.getElementById("deliveryDateInput").value = new Date().toISOString().slice(0, 10);
+  document.getElementById("closeDialog").showModal();
+});
+document.getElementById("closeForm").addEventListener("submit", event => {
+  if (event.submitter?.value === "cancel") return;
+  event.preventDefault();
+  const item = getActiveCase();
+  item.status = "closed";
+  item.deliveryDate = document.getElementById("deliveryDateInput").value;
+  saveStore(); renderDetail(); renderCases();
+  document.getElementById("closeDialog").close();
+  showToast("Vehicle delivered and case closed");
+});
+
+document.getElementById("exportButton").addEventListener("click", () => {
+  const item = getActiveCase();
+  const vehicle = getVehicle(item.vehicleId);
+  const text = [
+    "GARAGE - VEHICLE CASE RECORD", "================================",
+    `Case: #${item.number}`, `Status: ${item.status === "closed" ? "Closed" : "Open"}`,
+    `Model: ${vehicle.model}`, `VIN: ${vehicle.identifier}`,
+    `Mileage: ${Number(item.mileage || 0).toLocaleString("en-US")} km`,
+    `Entry date: ${formatDate(item.entryDate)}`, "", "CUSTOMER COMPLAINT", item.complaint,
+    "", "FAULT CODES", normalizeFaultCodes(item.faultCodes).join("\n") || "Not recorded",
+    "", "DIAGNOSIS TASKS",
+    ...item.tasks.map(task => `- [${task.done ? "x" : " "}] ${task.name} - Result: ${task.result || "Not recorded"}${task.done ? ` - ${formatDate(task.completedAt, true)}` : ""}`),
+    "", "DIAGNOSTIC NOTES", item.notes || "Not recorded",
+    "", "CAUSE FOUND", item.cause || "Not recorded",
+    "", "SOLUTION", item.solution || "Not recorded",
+    "", `Delivery date: ${item.deliveryDate ? formatDate(item.deliveryDate) : "Not delivered"}`
+  ].join("\n");
+  const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `case-${item.number}-${vehicle.identifier.replace(/[^a-z0-9]+/gi, "-")}.txt`;
+  link.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById("themeToggle").addEventListener("click", () =>
+  document.body.classList.toggle("dark"));
+
+renderCases();
+renderVehicles();
+initializeSynchronization();
+
+    </script>
+  </body>
+</html>
