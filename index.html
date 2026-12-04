@@ -19,9 +19,18 @@
         <nav class="topnav" aria-label="Primary navigation">
           <button class="nav-link active" data-view="cases">Cases</button>
           <button class="nav-link" data-view="vehicles">Vehicles</button>
+          <button class="nav-link" data-view="issues">Technical issues</button>
         </nav>
         <div class="top-actions">
           <span id="syncStatus" class="sync-status" role="status" aria-live="polite">Local only</span>
+          <label class="language-control" title="Change language">
+            <span aria-hidden="true">🌐</span>
+            <select id="languageSelect" aria-label="Language">
+              <option value="en">English</option>
+              <option value="fr">Français</option>
+              <option value="ar">العربية</option>
+            </select>
+          </label>
           <button class="icon-button" id="themeToggle" type="button" aria-label="Toggle theme">◐</button>
           <button class="avatar" id="accountButton" type="button" title="Sign out" aria-label="Account">WS</button>
         </div>
@@ -39,7 +48,6 @@
               <button class="button secondary" id="excelImportButton" type="button">↑ Import Excel</button>
               <button class="button secondary" id="excelBackupButton" type="button">↓ Excel backup</button>
               <input id="excelImportFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden />
-              <button class="button secondary" id="dataTransferButton" type="button">↔ Data transfer</button>
               <button class="button secondary" id="newVehicleButton" type="button">+ New vehicle</button>
               <button class="button primary" id="newCaseButton" type="button">+ New case</button>
             </div>
@@ -86,12 +94,56 @@
           </div>
         </section>
 
+        <section id="issuesView" class="view" hidden>
+          <div class="page-heading">
+            <div><span class="eyebrow">WORKSHOP KNOWLEDGE</span><h1>Technical issues</h1></div>
+          </div>
+          <div class="toolbar">
+            <label class="search-box">
+              <span aria-hidden="true">⌕</span>
+              <input id="issueSearch" type="search" placeholder="Search issue, vehicle or VIN" />
+            </label>
+            <span id="issueCount" class="result-count"></span>
+          </div>
+          <div id="issuesList" class="issues-list"></div>
+          <div id="emptyIssues" class="empty-state table-card" hidden>No technical issues recorded.</div>
+        </section>
+
+        <section id="issueDetailView" class="view" hidden>
+          <button class="back-button" id="backToIssues" type="button">← Technical issues</button>
+          <div class="case-header">
+            <div>
+              <div class="eyebrow">SHARED TECHNICAL ISSUE</div>
+              <h1 id="issueDetailTitle">Technical issue</h1>
+              <p id="issueDetailDescription"></p>
+            </div>
+          </div>
+          <div class="content-grid issue-detail-grid">
+            <section class="card">
+              <div class="card-heading">
+                <div>
+                  <span class="section-number">01</span>
+                  <h2>Technical issue tasks</h2>
+                </div>
+                <button class="text-button" type="button" id="addIssueTaskButton">+ Add task</button>
+              </div>
+              <div id="issueDetailTaskList" class="task-list"></div>
+            </section>
+            <aside class="side-column">
+              <section class="card vehicle-card">
+                <h2>Linked vehicles</h2>
+                <div id="issueDetailVehicles" class="issue-detail-vehicles"></div>
+              </section>
+            </aside>
+          </div>
+        </section>
+
         <section id="detailView" class="view" hidden>
           <button class="back-button" id="backToCases" type="button">← All cases</button>
           <div class="case-header">
             <div>
               <div class="eyebrow">REPAIR ORDER <span id="caseNumber">#1048</span></div>
-              <h1 id="vehicleTitle">2021 BMW 530i</h1>
+              <h1 id="vehicleTitle">Vehicle details</h1>
               <p id="vehicleMeta"></p>
             </div>
             <div class="status-actions">
@@ -131,6 +183,19 @@
               <div class="card-heading">
                 <div>
                   <span class="section-number">03</span>
+                  <h2>Technical problems</h2>
+                </div>
+              </div>
+              <div class="problem-editor">
+                <div id="problemList" class="problem-list"></div>
+                <button class="button secondary" type="button" id="addProblemButton">+ Add problem</button>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="card-heading">
+                <div>
+                  <span class="section-number">04</span>
                   <h2>Diagnosis tasks</h2>
                 </div>
                 <button class="text-button" type="button" id="addTaskButton">+ Add task</button>
@@ -141,22 +206,14 @@
             <section class="card">
               <div class="card-heading">
                 <div>
-                  <span class="section-number">04</span>
+                  <span class="section-number">05</span>
                   <h2>Findings &amp; conclusion</h2>
                 </div>
               </div>
-              <div class="form-grid">
+              <div class="form-grid findings-grid">
                 <label>
-                  <span>Diagnostic notes</span>
-                  <textarea id="diagnosticNotes" rows="5" placeholder="Measurements, observations, and diagnostic notes…"></textarea>
-                </label>
-                <label>
-                  <span>Cause found</span>
-                  <textarea id="causeFound" rows="3" placeholder="Describe the root cause"></textarea>
-                </label>
-                <label>
-                  <span>Solution</span>
-                  <textarea id="solution" rows="3" placeholder="Describe the repair or resolution"></textarea>
+                  <span>Diagnostic conclusion</span>
+                  <textarea id="diagnosticConclusion" rows="5" placeholder="Record the diagnostic findings and conclusion"></textarea>
                 </label>
               </div>
             </section>
@@ -166,9 +223,9 @@
             <section class="card vehicle-card">
               <h2>Vehicle details</h2>
               <dl>
-                <div><dt>Model</dt><dd id="detailModel">BMW 530i</dd></div>
+                <div><dt>Model</dt><dd id="detailModel">—</dd></div>
                 <div><dt>Plate</dt><dd id="detailPlate">CA 7421</dd></div>
-                <div><dt>VIN</dt><dd id="detailVin">WBA5R1C55LA123456</dd></div>
+                <div><dt>VIN</dt><dd id="detailVin">—</dd></div>
                 <div><dt>Mileage</dt><dd id="detailMileage">48,320 km</dd></div>
                 <div><dt>Entry date</dt><dd id="detailEntryDate">14 Nov 2026</dd></div>
               </dl>
@@ -235,15 +292,15 @@
       <form method="dialog" id="vehicleForm">
         <div class="dialog-heading">
           <div><span class="eyebrow">VEHICLE</span><h2>New vehicle</h2></div>
-          <button class="close-dialog" value="cancel" aria-label="Close">×</button>
+          <button class="close-dialog" value="cancel" formnovalidate aria-label="Close">×</button>
         </div>
         <div class="dialog-grid form-grid">
-          <label><span>Model</span><input id="vehicleModelInput" required placeholder="2021 BMW 530i" /></label>
+          <label><span>Model</span><input id="vehicleModelInput" required placeholder="Soueast or Exeed model" /></label>
           <label><span>VIN</span><input id="vehicleIdentifierInput" required placeholder="CA 7421" /></label>
         </div>
         <p id="vehicleReuseMessage" class="close-confirmation" hidden></p>
         <div class="dialog-actions">
-          <button class="button secondary" value="cancel">Cancel</button>
+          <button class="button secondary" value="cancel" formnovalidate>Cancel</button>
           <button class="button primary" value="default">Add vehicle</button>
         </div>
       </form>
@@ -259,6 +316,8 @@
           <label><span>Vehicle</span><select id="newCaseVehicle" required></select></label>
           <label><span>Mileage (optional)</span><input id="newCaseMileage" type="number" placeholder="48,320" /></label>
           <label class="full-field"><span>Customer complaint</span><textarea id="newCaseComplaint" rows="4" required placeholder="Describe the problem in the customer's words"></textarea></label>
+          <label><span>Technical problem tag (optional)</span><input id="newCaseProblemName" placeholder="e.g. Bluetooth microphone" /></label>
+          <label><span>Problem description (optional)</span><textarea id="newCaseProblemDescription" rows="2" placeholder="Describe the technical issue"></textarea></label>
         </div>
         <div class="dialog-actions">
           <button class="button secondary" value="cancel" formnovalidate>Cancel</button>
@@ -282,6 +341,36 @@
       </form>
     </dialog>
 
+    <dialog id="problemDialog">
+      <form method="dialog" id="problemForm">
+        <div class="dialog-heading">
+          <div><span class="eyebrow">TECHNICAL ISSUE</span><h2 id="problemDialogTitle">Add problem</h2></div>
+          <button class="close-dialog" value="cancel" formnovalidate aria-label="Close">×</button>
+        </div>
+        <label class="task-name-field"><span>Tag name</span><input id="problemNameInput" required placeholder="e.g. Bluetooth microphone" /></label>
+        <label class="task-result-field"><span>Problem description</span><textarea id="problemDescriptionInput" rows="4" placeholder="Describe the technical problem"></textarea></label>
+        <div class="dialog-actions">
+          <button class="button secondary" value="cancel" formnovalidate>Cancel</button>
+          <button class="button primary" id="saveProblemButton" value="default">Save problem</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="issueTaskDialog">
+      <form method="dialog" id="issueTaskForm">
+        <div class="dialog-heading">
+          <div><span class="eyebrow" id="issueTaskEyebrow">TECHNICAL ISSUE TASK</span><h2 id="issueTaskDialogTitle">Add task</h2></div>
+          <button class="close-dialog" value="cancel" formnovalidate aria-label="Close">×</button>
+        </div>
+        <label class="task-name-field"><span>Task name</span><input id="issueTaskNameInput" required /></label>
+        <label class="task-result-field"><span>Result / notes</span><textarea id="issueTaskResultInput" rows="3" placeholder="Record the result or findings"></textarea></label>
+        <div class="dialog-actions">
+          <button class="button secondary" value="cancel" formnovalidate>Cancel</button>
+          <button class="button primary" id="saveIssueTaskButton" value="default">Save task</button>
+        </div>
+      </form>
+    </dialog>
+
     <dialog id="closeDialog">
       <form method="dialog" id="closeForm">
         <div class="dialog-heading">
@@ -293,23 +382,6 @@
         <div class="dialog-actions">
           <button class="button secondary" value="cancel">Cancel</button>
           <button class="button primary" id="confirmCloseButton" value="default">Confirm delivery</button>
-        </div>
-      </form>
-    </dialog>
-
-    <dialog id="dataTransferDialog">
-      <form method="dialog">
-        <div class="dialog-heading">
-          <div><span class="eyebrow">BACKUP &amp; RESTORE</span><h2>Transfer app data</h2></div>
-          <button class="close-dialog" value="cancel" aria-label="Close">×</button>
-        </div>
-        <p class="close-confirmation">Download or import JSON backups between app copies. Importing replaces the data currently open in this app. A local backup from before Supabase sign-in is kept here if available.</p>
-        <input id="jsonImportFile" type="file" accept=".json,application/json" hidden />
-        <div class="dialog-actions">
-          <button class="button secondary" id="exportJsonButton" type="button">Download JSON</button>
-          <button class="button secondary" id="exportMigrationBackupButton" type="button" hidden>Download previous local backup</button>
-          <button class="button secondary" id="importJsonButton" type="button">Import JSON</button>
-          <button class="button secondary" value="cancel">Close</button>
         </div>
       </form>
     </dialog>
